@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>AI-спринт и Канбан-метод — Главная страница курса</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Токены дизайн-системы курса «AI-спринт и Канбан-метод» */
+      --bg: #fbf8fc;
+      --panel: #ffffff;
+      --soft: #f7eaf2;
+      --line: #eaddea;
+      --ink: #252238;
+      --muted: #665f78;
+      --accent: #a83f78;
+      --accent-hover: #8d3263;
+      --accent2: #6f4aa8;
+      --accent2-soft: #f2eef9;
+
+      /* Системные алиасы */
+      --background: var(--bg);
+      --surface-container: var(--panel);
+      --surface-container-low: var(--soft);
+      --surface-container-high: var(--line);
+      --on-surface: var(--ink);
+      --on-surface-variant: var(--muted);
+      --outline-variant: var(--line);
+      --primary: var(--accent);
+      --on-primary: #ffffff;
+      --primary-container: var(--soft);
+      --on-primary-container: var(--ink);
+      --secondary: var(--accent2);
+
+      /* Цветовая кодировка Канбан-статусов */
+      --status-backlog: #665f78;
+      --status-backlog-bg: #f3f1f6;
+      --status-todo: #6f4aa8;
+      --status-todo-bg: #f2eef9;
+      --status-progress: #a83f78;
+      --status-progress-bg: #f7eaf2;
+      --status-review: #d97706;
+      --status-review-ink: #92400e;
+      --status-review-bg: #fef3c7;
+      --status-done: #059669;
+      --status-done-ink: #065f46;
+      --status-done-bg: #d1fae5;
+
+      /* Семантические статусы */
+      --positive: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --error-ink: #991b1b;
+      --error-bg: #fee2e2;
+      --on-error: #ffffff;
+      --focus: var(--accent2);
+
+      /* Шрифты */
+      --font-headline: 'Montserrat', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Типографическая шкала */
+      --display-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.55rem);
+      --subhead-size: clamp(1.05rem, 1rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.78rem;
+
+      /* Форма и границы */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 999px;
+      --rule: 1px solid var(--line);
+      --indicator: 3px solid var(--accent);
+      --shadow-card: 0 2px 8px rgb(37 34 56 / 0.04);
+      --shadow-drag: 0 8px 20px rgb(37 34 56 / 0.12);
+      --shadow-error: 0 0 0 3px rgb(220 38 38 / 0.2);
+
+      /* Шкала отступов */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Анимации */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Доступный фокус */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Верхняя панель навигации */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .course-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--soft);
+      border: var(--rule);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .meta-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--accent2);
+      background: var(--accent2-soft);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+
+    .btn-secondary {
+      background-color: var(--panel);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-secondary:hover {
+      background-color: var(--soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-purple {
+      background-color: var(--accent2);
+      color: var(--on-primary);
+    }
+    .btn-purple:hover {
+      background-color: var(--ink);
+    }
+
+    /* Первый экран (Hero) */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .hero-main {
+      background: var(--panel);
+      border: var(--rule);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .hero-lead {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin: 0;
+      max-width: 58ch;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .hero-summary {
+      background: var(--soft);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: space-between;
+    }
+
+    .summary-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .stat-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stat-tile {
+      background: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .stat-val {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: var(--space-xs);
+    }
+
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .stack-chip {
+      font-family: var(--font-label);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--rounded);
+      background: var(--panel);
+      border: var(--rule);
+      color: var(--ink);
+    }
+
+    /* Заголовки секций */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Сетка этапов WBS */
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stage-card {
+      background: var(--panel);
+      border: var(--rule);
+      border-top: 3px solid var(--accent2);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+
+    .stage-card--release {
+      border-top-color: var(--accent);
+    }
+
+    .stage-card--final {
+      border-top-color: var(--status-done);
+    }
+
+    .stage-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .stage-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--accent2);
+      text-transform: uppercase;
+    }
+
+    .time-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent2);
+      background: var(--accent2-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+
+    .stage-name {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .stage-tools {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .release-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      align-self: flex-start;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded);
+      background: var(--soft);
+      color: var(--accent);
+      border: var(--rule);
+      margin-top: var(--space-xs);
+    }
+
+    .release-pill--done {
+      background: var(--status-done-bg);
+      color: var(--status-done-ink);
+      border-color: var(--status-done);
+    }
+
+    /* Интерактивный Канбан-тренажер */
+    .trainer-shell {
+      background: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .trainer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .kpi-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--rounded);
+      background: var(--bg);
+      border: var(--rule);
+      color: var(--ink);
+    }
+
+    .kpi-pill--ok {
+      background: var(--status-done-bg);
+      color: var(--status-done-ink);
+      border-color: var(--status-done);
+    }
+
+    .kpi-pill--warn {
+      background: var(--status-review-bg);
+      color: var(--status-review-ink);
+      border-color: var(--status-review);
+    }
+
+    .kpi-pill--err {
+      background: var(--error-bg);
+      color: var(--error-ink);
+      border-color: var(--error);
+    }
+
+    .trainer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Уведомления (Callout & WIP Alert) */
+    .feedback-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--rule);
+      border-left: 4px solid var(--accent2);
+      background: var(--accent2-soft);
+      color: var(--ink);
+      font-size: 0.92rem;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+
+    .feedback-banner--error {
+      background: var(--error-bg);
+      border-color: var(--error);
+      border-left-color: var(--error);
+      color: var(--error-ink);
+      box-shadow: var(--shadow-error);
+    }
+
+    .feedback-banner--success {
+      background: var(--status-done-bg);
+      border-color: var(--status-done);
+      border-left-color: var(--status-done);
+      color: var(--status-done-ink);
+    }
+
+    .feedback-banner--pull {
+      background: var(--soft);
+      border-color: var(--accent);
+      border-left-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .feedback-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feedback-body strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Подсказка выбора для переноса кликом */
+    .move-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--rule);
+    }
+
+    .move-hint--active {
+      background: var(--soft);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    /* Канбан-доска (5 колонок) */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(195px, 1fr));
+      gap: var(--space-sm);
+      overflow-x: auto;
+      padding-bottom: var(--space-xs);
+    }
+
+    .kanban-col {
+      background: var(--bg);
+      border: var(--rule);
+      border-top: 4px solid var(--status-backlog);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      min-height: 310px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .kanban-col[data-col="backlog"] { border-top-color: var(--status-backlog); }
+    .kanban-col[data-col="todo"] { border-top-color: var(--status-todo); }
+    .kanban-col[data-col="progress"] { border-top-color: var(--status-progress); }
+    .kanban-col[data-col="review"] { border-top-color: var(--status-review); }
+    .kanban-col[data-col="done"] { border-top-color: var(--status-done); }
+
+    .kanban-col.is-drop-valid {
+      background: var(--soft);
+      box-shadow: inset 0 0 0 2px var(--accent2);
+    }
+
+    .kanban-col.is-drop-blocked,
+    .kanban-col.is-wip-flash {
+      background: var(--error-bg);
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px var(--error);
+    }
+
+    .kanban-col.is-click-target {
+      cursor: pointer;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-xs) var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .col-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .col-title {
+      font-family: var(--font-headline);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .col-sub {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .wip-badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      background: var(--panel);
+      border: var(--rule);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .wip-badge--full {
+      background: var(--soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .wip-badge--review-full {
+      background: var(--status-review-bg);
+      color: var(--status-review-ink);
+      border-color: var(--status-review);
+    }
+
+    .wip-badge--error {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .col-cards {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+
+    .col-empty {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      padding: var(--space-lg) var(--space-sm);
+      border: 1px dashed var(--line);
+      border-radius: var(--rounded);
+    }
+
+    /* Карточка задачи */
+    .task-card {
+      background: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-sm);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: var(--space-xs);
+      cursor: grab;
+      user-select: none;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .task-card:hover {
+      box-shadow: var(--shadow-drag);
+      border-color: var(--accent2);
+    }
+
+    .task-card.is-dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+
+    .task-card.is-selected {
+      background: var(--soft);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .task-stage {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent2);
+    }
+
+    .role-chip {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: var(--rounded);
+      background: var(--bg);
+      border: var(--rule);
+      color: var(--ink);
+    }
+
+    .task-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 0.2rem 0.5rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: var(--rounded);
+      border: var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .card-btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: var(--on-primary);
+      border-color: var(--accent);
+    }
+
+    .card-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .card-btn--pull {
+      flex: 1;
+      background: var(--soft);
+      color: var(--accent);
+      border-color: var(--line);
+    }
+
+    /* Нижний навигационный блок */
+    .bottom-cta {
+      background: var(--soft);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .bottom-cta-text h2 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+    }
+
+    .bottom-cta-text p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .page-footer {
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .hero-main {
+        padding: var(--space-lg);
+      }
+      .trainer-shell {
+        padding: var(--space-md);
+      }
+      .kanban-board {
+        grid-template-columns: 1fr;
+      }
+      .kanban-col {
+        min-height: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Навигация -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="course-tag">AI-спринт × Канбан</span>
+        <span class="meta-pill">90 минут · УИР 2026</span>
+      </div>
+      <nav class="nav-actions" aria-label="Основная навигация">
+        <a href="#stages" class="btn btn-secondary">Маршрут спринта</a>
+        <a href="#kanban-trainer" class="btn btn-secondary">Канбан-тренажер</a>
+        <a href="wbs.html" class="btn btn-primary">
+          <span>WBS и команды</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Главный экран -->
+    <section class="hero" aria-labelledby="course-title">
+      <div class="hero-main">
+        <div>
+          <h1 id="course-title" class="hero-title">AI-спринт и Канбан-метод: от идеи до питча за 90 минут</h1>
+          <p class="hero-lead">Практический маршрут создания продуктовой брошюры и презентации по учебному плану специальности с помощью ИИ-инструментов и вытягивающей системы Канбан.</p>
+        </div>
+        <div class="hero-cta">
+          <a href="wbs.html" class="btn btn-primary">
+            <span>Открыть WBS и командные пространства</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+          <a href="#kanban-trainer" class="btn btn-secondary">Потренировать WIP-лимиты</a>
+        </div>
+      </div>
+
+      <aside class="hero-summary" aria-label="Ключевые параметры спринта">
+        <p class="summary-title">Формат занятия</p>
+        <div class="stat-list">
+          <div class="stat-tile">
+            <div class="stat-val">6 этапов</div>
+            <div class="stat-lbl">00–90 мин по WBS</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val">4 релиза</div>
+            <div class="stat-lbl">инкременты продукта</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val">5 ролей</div>
+            <div class="stat-lbl">К · А · П · Р · Д</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val">WIP = 1</div>
+            <div class="stat-lbl">жесткий лимит потока</div>
+          </div>
+        </div>
+        <div class="stack-row" aria-label="Инструменты">
+          <span class="stack-chip">Google Search AI</span>
+          <span class="stack-chip">DeepSeek</span>
+          <span class="stack-chip">Canva AI</span>
+          <span class="stack-chip">YouGile</span>
+          <span class="stack-chip">Google Docs</span>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Этапы спринта (WBS) -->
+    <section id="stages" aria-labelledby="stages-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="stages-heading" class="section-title">Этапы AI-спринта (WBS)</h2>
+          <p class="section-sub">Последовательный поток создания ценности на базе учебного плана «УПл УИР 2026».</p>
+        </div>
+        <span class="meta-pill">⏱ 90 минут суммарно</span>
+      </div>
+
+      <div class="stages-grid">
+        <article class="stage-card">
+          <div>
+            <div class="stage-top">
+              <span class="stage-num">Этап 0</span>
+              <span class="time-badge">00–10 мин</span>
+            </div>
+            <h3 class="stage-name">Настройка рабочей среды и подключение инструментов</h3>
+            <p class="stage-tools">YouGile (WIP=1), Google Docs, Canva, УПл УИР 2026, системный промпт DeepSeek.</p>
+          </div>
+          <span class="release-pill">Старт среды без задержек</span>
+        </article>
+
+        <article class="stage-card stage-card--release">
+          <div>
+            <div class="stage-top">
+              <span class="stage-num">Этап 1 · Блок 1</span>
+              <span class="time-badge">10–28 мин</span>
+            </div>
+            <h3 class="stage-name">Управление ИТ-проектами</h3>
+            <p class="stage-tools">Анализ ЦА, генерация УТП, фактчекинг и верстка титульной полосы.</p>
+          </div>
+          <span class="release-pill">Релиз 1 · Обложка и УТП</span>
+        </article>
+
+        <article class="stage-card stage-card--release">
+          <div>
+            <div class="stage-top">
+              <span class="stage-num">Этап 2 · Блок 2</span>
+              <span class="time-badge">28–46 мин</span>
+            </div>
+            <h3 class="stage-name">ИИ и бизнес-аналитика</h3>
+            <p class="stage-tools">Выборка аналитических дисциплин УПл, генерация тезисов и инфографика.</p>
+          </div>
+          <span class="release-pill">Релиз 2 · Модули 1–2</span>
+        </article>
+
+        <article class="stage-card stage-card--release">
+          <div>
+            <div class="stage-top">
+              <span class="stage-num">Этап 3 · Блок 3</span>
+              <span class="time-badge">46–64 мин</span>
+            </div>
+            <h3 class="stage-name">Базы данных и инф. безопасность</h3>
+            <p class="stage-tools">Дисциплины по SQL/NoSQL и ИБ, выверка терминологии и верстка секции.</p>
+          </div>
+          <span class="release-pill">Релиз 3 · Модули 3–4</span>
+        </article>
+
+        <article class="stage-card stage-card--release">
+          <div>
+            <div class="stage-top">
+              <span class="stage-num">Этап 4 · Блок 4</span>
+              <span class="time-badge">64–78 мин</span>
+            </div>
+            <h3 class="stage-name">Веб-технологии и цифровые продукты</h3>
+            <p class="stage-tools">Стек веб-разработки, финальная редактура, экспорт PDF и сборка питч-дека.</p>
+          </div>
+          <span class="release-pill">Релиз 4 · Финишный макет и питч-дек</span>
+        </article>
+
+        <article class="stage-card stage-card--final">
+          <div>
+            <div class="stage-top">
+              <span class="stage-num">Этап 5</span>
+              <span class="time-badge">78–90 мин</span>
+            </div>
+            <h3 class="stage-name">Питчинг и Канбан-рефлексия</h3>
+            <p class="stage-tools">3-минутная защита результата, разбор Lead Time, Cycle Time и узких мест.</p>
+          </div>
+          <span class="release-pill release-pill--done">100% карточек в Done</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Интерактивный Канбан-тренажер -->
+    <section id="kanban-trainer" aria-labelledby="trainer-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="trainer-heading" class="section-title">Интерактивный Канбан-тренажер</h2>
+          <p class="section-sub">Перетаскивайте карточки (Drag &amp; Drop) или используйте кнопки / клик по колонке, чтобы отработать правило WIP = 1 и логику Pull.</p>
+        </div>
+      </div>
+
+      <div class="trainer-shell">
+        <div class="trainer-toolbar">
+          <div class="kpi-strip" aria-live="polite">
+            <span id="kpi-flow" class="kpi-pill">В потоке: 2 / 2 WIP</span>
+            <span id="kpi-done" class="kpi-pill kpi-pill--ok">Готово: 1 / 7</span>
+            <span id="kpi-violations" class="kpi-pill">Нарушений WIP: 0</span>
+          </div>
+          <div class="trainer-controls">
+            <button type="button" id="btn-pull-demo" class="btn btn-purple" onclick="runPullDemo()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              </svg>
+              <span>Демо Pull-шага</span>
+            </button>
+            <button type="button" id="btn-reset-board" class="btn btn-secondary" onclick="resetBoard(this)">Сбросить доску</button>
+          </div>
+        </div>
+
+        <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite">
+          <svg class="feedback-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div class="feedback-body">
+            <strong id="feedback-title">Правило вытягивания (Pull) и WIP = 1</strong>
+            <span id="feedback-text">Колонки In Progress и Review заполнены (1/1). Попробуйте перенести задачу из To Do в In Progress — тренажер покажет блокировку WIP, а затем нажмите «Демо Pull-шага», чтобы освободить поток справа налево.</span>
+          </div>
+        </div>
+
+        <div id="move-hint" class="move-hint">
+          <span id="move-hint-text">Подсказка: перетащите карточку мышью, нажмите кнопку «В … →» на карточке или кликните по карточке, а затем по целевой колонке.</span>
+          <button type="button" id="btn-cancel-select" class="card-btn" style="display:none;" onclick="clearSelection()">Отменить выбор</button>
+        </div>
+
+        <div id="kanban-board" class="kanban-board" role="region" aria-label="Канбан-доска тренажера">
+          <!-- Колонки рендерятся скриптом -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Навигация к WBS -->
+    <section class="bottom-cta" aria-label="Переход к рабочим пространствам">
+      <div class="bottom-cta-text">
+        <h2>Готовы начать спринт в команде?</h2>
+        <p>Откройте полную декомпозицию задач (WBS) и прямые ссылки на YouGile, Google Docs и Canva для групп A1–F2.</p>
+      </div>
+      <a href="wbs.html" class="btn btn-primary">
+        <span>Перейти к WBS и командным пространствам</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </a>
+    </section>
+
+    <footer class="page-footer">
+      <span>Курс «AI-спринт и Канбан-метод» · Специальность УИР (УПл 2026)</span>
+      <span>Дизайн-система v1.0 · Переход: wbs.html</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const COLUMNS = [
+      { id: 'backlog', title: `Backlog`, sub: `[Бэклог]`, wip: null },
+      { id: 'todo', title: `To Do`, sub: `[К выполнению]`, wip: null },
+      { id: 'progress', title: `In Progress`, sub: `[В работе] · WIP: 1`, wip: 1 },
+      { id: 'review', title: `Review`, sub: `[Проверка] · WIP: 1`, wip: 1 },
+      { id: 'done', title: `Done`, sub: `[Готово]`, wip: null }
+    ];
+
+    const INITIAL_CARDS = [
+      { id: 'c1', col: 'done', stage: `Этап 0`, role: `К`, title: `Настройка среды: YouGile, Docs, УПл 2026` },
+      { id: 'c2', col: 'review', stage: `Этап 1`, role: `Р`, title: `Фактчекинг УТП специальности УИР` },
+      { id: 'c3', col: 'progress', stage: `Этап 1`, role: `Д`, title: `Верстка обложки брошюры в Canva` },
+      { id: 'c4', col: 'todo', stage: `Этап 2`, role: `А`, title: `Выборка часов по ИИ и аналитике (УПл)` },
+      { id: 'c5', col: 'todo', stage: `Этап 2`, role: `П`, title: `Промпт в DeepSeek: тезисы Модуля 2` },
+      { id: 'c6', col: 'backlog', stage: `Этап 3`, role: `А`, title: `Секция БД и инф. безопасности` },
+      { id: 'c7', col: 'backlog', stage: `Этап 4`, role: `Д`, title: `Финишный макет и 3 слайда питча` }
+    ];
+
+    let boardCards = INITIAL_CARDS.map((c) => Object.assign({}, c));
+    let violationCount = 0;
+    let selectedCardId = null;
+    let draggedCardId = null;
+    let flashColId = null;
+    let flashTimer = null;
+
+    function cloneInitialCards() {
+      return INITIAL_CARDS.map((c) => Object.assign({}, c));
+    }
+
+    function getColDef(colId) {
+      return COLUMNS.find((c) => c.id === colId) || null;
+    }
+
+    function getColCards(colId) {
+      return boardCards.filter((c) => c.col === colId);
+    }
+
+    function getNextColId(colId) {
+      const idx = COLUMNS.findIndex((c) => c.id === colId);
+      if (idx === -1 || idx >= COLUMNS.length - 1) return null;
+      return COLUMNS[idx + 1].id;
+    }
+
+    function getPrevColId(colId) {
+      const idx = COLUMNS.findIndex((c) => c.id === colId);
+      if (idx <= 0) return null;
+      return COLUMNS[idx - 1].id;
+    }
+
+    function setFeedback(type, title, text) {
+      const banner = document.getElementById('feedback-banner');
+      const titleEl = document.getElementById('feedback-title');
+      const textEl = document.getElementById('feedback-text');
+      if (!banner || !titleEl || !textEl) return;
+
+      banner.className = 'feedback-banner';
+      if (type === 'error') banner.classList.add('feedback-banner--error');
+      if (type === 'success') banner.classList.add('feedback-banner--success');
+      if (type === 'pull') banner.classList.add('feedback-banner--pull');
+
+      titleEl.textContent = title;
+      textEl.textContent = text;
+    }
+
+    function triggerWipFlash(colId) {
+      flashColId = colId;
+      renderBoard();
+      if (flashTimer) clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        flashColId = null;
+        renderBoard();
+      }, 1100);
+    }
+
+    function updateKpis() {
+      const flowEl = document.getElementById('kpi-flow');
+      const doneEl = document.getElementById('kpi-done');
+      const violEl = document.getElementById('kpi-violations');
+
+      const inProgressCount = getColCards('progress').length;
+      const reviewCount = getColCards('review').length;
+      const doneCount = getColCards('done').length;
+
+      if (flowEl) {
+        const active = inProgressCount + reviewCount;
+        flowEl.textContent = `В потоке: ${active} / 2 WIP`;
+        flowEl.className = 'kpi-pill';
+        if (active === 2) flowEl.classList.add('kpi-pill--warn');
+      }
+      if (doneEl) {
+        doneEl.textContent = `Готово: ${doneCount} / ${boardCards.length}`;
+      }
+      if (violEl) {
+        violEl.textContent = `Нарушений WIP: ${violationCount}`;
+        violEl.className = 'kpi-pill';
+        if (violationCount > 0) violEl.classList.add('kpi-pill--err');
+      }
+    }
+
+    function updateMoveHint() {
+      const hintWrap = document.getElementById('move-hint');
+      const hintText = document.getElementById('move-hint-text');
+      const cancelBtn = document.getElementById('btn-cancel-select');
+      if (!hintWrap || !hintText || !cancelBtn) return;
+
+      if (selectedCardId) {
+        const card = boardCards.find((c) => c.id === selectedCardId);
+        if (card) {
+          hintWrap.classList.add('move-hint--active');
+          hintText.textContent = `Выбрана задача «${card.title}». Кликните по нужной колонке, чтобы перенести ее.`;
+          cancelBtn.style.display = 'inline-flex';
+          return;
+        }
+      }
+      hintWrap.classList.remove('move-hint--active');
+      hintText.textContent = `Подсказка: перетащите карточку мышью, нажмите кнопку «В … →» на карточке или кликните по карточке, а затем по целевой колонке.`;
+      cancelBtn.style.display = 'none';
+    }
+
+    function clearSelection() {
+      selectedCardId = null;
+      renderBoard();
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          cards: boardCards.map((c) => ({ id: c.id, col: c.col })),
+          violationCount: violationCount
+        });
+      } catch (err) {
+        // Игнорируем сбой сохранения, если окружение без бэкенда
+      }
+    }
+
+    function attemptMove(cardId, targetColId, viaPullDemo) {
+      const card = boardCards.find((c) => c.id === cardId);
+      const targetCol = getColDef(targetColId);
+      if (!card || !targetCol) return false;
+
+      if (card.col === targetColId) {
+        selectedCardId = null;
+        renderBoard();
+        return false;
+      }
+
+      const currentInTarget = getColCards(targetColId).length;
+      if (targetCol.wip !== null && currentInTarget >= targetCol.wip) {
+        violationCount += 1;
+        selectedCardId = null;
+        const blockingCard = getColCards(targetColId)[0];
+        const nextAfterTarget = getNextColId(targetColId);
+        const nextColObj = nextAfterTarget ? getColDef(nextAfterTarget) : null;
+        const actionTip = nextColObj
+          ? `Сначала вытяните задачу «${blockingCard ? blockingCard.title : ''}» в «${nextColObj.title}», чтобы освободить слот.`
+          : `Сначала завершите текущую задачу.`;
+
+        setFeedback(
+          'error',
+          `Нарушение WIP-лимита в «${targetCol.title} [WIP: ${targetCol.wip}]»`,
+          `Нельзя протолкнуть «${card.title}» в заполненную колонку (${currentInTarget}/${targetCol.wip}). ${actionTip}`
+        );
+        triggerWipFlash(targetColId);
+        persistState();
+        return false;
+      }
+
+      const oldCol = getColDef(card.col);
+      card.col = targetColId;
+      selectedCardId = null;
+
+      if (targetColId === 'done') {
+        const doneCount = getColCards('done').length;
+        if (doneCount === boardCards.length) {
+          setFeedback(
+            'success',
+            `Все задачи доставлены в Done (${doneCount}/${boardCards.length})`,
+            `Спринт успешно завершен без потери качества. Можно сбросить доску или перейти к WBS и командным пространствам.`
+          );
+        } else {
+          setFeedback(
+            'success',
+            `Слот освобожден: задача перешла в Done`,
+            `«${card.title}» завершена (${oldCol ? oldCol.title : ''} → Done). Теперь в освободившийся слот «Review» можно вытянуть следующую задачу.`
+          );
+        }
+      } else if (viaPullDemo) {
+        setFeedback(
+          'pull',
+          `Pull-переход выполнен: ${oldCol ? oldCol.title : ''} → ${targetCol.title}`,
+          `Задача «${card.title}» вытянута в освободившийся слот без превышения WIP-лимита.`
+        );
+      } else {
+        setFeedback(
+          'pull',
+          `Перенос выполнен: ${oldCol ? oldCol.title : ''} → ${targetCol.title}`,
+          `Задача «${card.title}» перемещена с соблюдением лимитов потока.`
+        );
+      }
+
+      renderBoard();
+      persistState();
+      return true;
+    }
+
+    function runPullDemo() {
+      // Логика Pull идет справа налево: сначала освобождаем Review -> Done, затем In Progress -> Review, To Do -> In Progress, Backlog -> To Do
+      const reviewCards = getColCards('review');
+      if (reviewCards.length > 0) {
+        attemptMove(reviewCards[0].id, 'done', true);
+        return;
+      }
+      const progressCards = getColCards('progress');
+      if (progressCards.length > 0) {
+        attemptMove(progressCards[0].id, 'review', true);
+        return;
+      }
+      const todoCards = getColCards('todo');
+      if (todoCards.length > 0) {
+        attemptMove(todoCards[0].id, 'progress', true);
+        return;
+      }
+      const backlogCards = getColCards('backlog');
+      if (backlogCards.length > 0) {
+        attemptMove(backlogCards[0].id, 'todo', true);
+        return;
+      }
+      setFeedback(
+        'success',
+        `Поток полностью завершен`,
+        `Все ${boardCards.length} задач находятся в колонке Done. Нажмите «Сбросить доску», чтобы повторить тренировку.`
+      );
+    }
+
+    function resetBoard(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Подтвердить сброс`;
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Сбросить доску`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Сбросить доску`;
+      }
+      boardCards = cloneInitialCards();
+      violationCount = 0;
+      selectedCardId = null;
+      flashColId = null;
+      setFeedback(
+        'info',
+        `Доска возвращена в исходное состояние`,
+        `Колонки In Progress и Review снова заняты (1/1). Проверьте блокировку Push или используйте «Демо Pull-шага».`
+      );
+      renderBoard();
+      persistState();
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('kanban-board');
+      if (!board) return;
+
+      board.innerHTML = '';
+
+      COLUMNS.forEach((col) => {
+        const cards = getColCards(col.id);
+        const colEl = document.createElement('div');
+        colEl.className = 'kanban-col';
+        colEl.dataset.col = col.id;
+        colEl.setAttribute('aria-label', `${col.title} ${col.sub}`);
+
+        if (flashColId === col.id) {
+          colEl.classList.add('is-wip-flash');
+        }
+        if (selectedCardId) {
+          const selectedCard = boardCards.find((c) => c.id === selectedCardId);
+          if (selectedCard && selectedCard.col !== col.id) {
+            colEl.classList.add('is-click-target');
+          }
+        }
+
+        colEl.addEventListener('click', (e) => {
+          if (e.target.closest('.task-card')) return;
+          if (selectedCardId) {
+            attemptMove(selectedCardId, col.id, false);
+          }
+        });
+
+        colEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (!draggedCardId) return;
+          const card = boardCards.find((c) => c.id === draggedCardId);
+          if (!card || card.col === col.id) return;
+          const wouldBlock = col.wip !== null && cards.length >= col.wip;
+          colEl.classList.toggle('is-drop-blocked', wouldBlock);
+          colEl.classList.toggle('is-drop-valid', !wouldBlock);
+        });
+
+        colEl.addEventListener('dragleave', () => {
+          colEl.classList.remove('is-drop-blocked', 'is-drop-valid');
+        });
+
+        colEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          colEl.classList.remove('is-drop-blocked', 'is-drop-valid');
+          const cid = draggedCardId || e.dataTransfer.getData('text/plain');
+          draggedCardId = null;
+          if (cid) {
+            attemptMove(cid, col.id, false);
+          }
+        });
+
+        const header = document.createElement('div');
+        header.className = 'col-header';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'col-title-wrap';
+        const titleEl = document.createElement('h3');
+        titleEl.className = 'col-title';
+        titleEl.textContent = col.title;
+        const subEl = document.createElement('span');
+        subEl.className = 'col-sub';
+        subEl.textContent = col.sub;
+        titleWrap.appendChild(titleEl);
+        titleWrap.appendChild(subEl);
+
+        const badge = document.createElement('span');
+        badge.className = 'wip-badge';
+        if (col.wip !== null) {
+          badge.textContent = `${cards.length} / ${col.wip}`;
+          if (flashColId === col.id) {
+            badge.classList.add('wip-badge--error');
+          } else if (cards.length >= col.wip) {
+            badge.classList.add(col.id === 'review' ? 'wip-badge--review-full' : 'wip-badge--full');
+          }
+        } else {
+          badge.textContent = `${cards.length}`;
+        }
+
+        header.appendChild(titleWrap);
+        header.appendChild(badge);
+        colEl.appendChild(header);
+
+        const cardsWrap = document.createElement('div');
+        cardsWrap.className = 'col-cards';
+
+        if (cards.length === 0) {
+          const emptyEl = document.createElement('div');
+          emptyEl.className = 'col-empty';
+          emptyEl.textContent = col.wip !== null ? `Слот свободен (WIP: 0/${col.wip})` : `Нет карточек`;
+          cardsWrap.appendChild(emptyEl);
+        } else {
+          cards.forEach((card) => {
+            const cardEl = document.createElement('div');
+            cardEl.className = 'task-card';
+            if (selectedCardId === card.id) cardEl.classList.add('is-selected');
+            cardEl.draggable = true;
+            cardEl.tabIndex = 0;
+            cardEl.setAttribute('role', 'button');
+            cardEl.setAttribute('aria-pressed', selectedCardId === card.id ? 'true' : 'false');
+
+            cardEl.addEventListener('dragstart', (e) => {
+              draggedCardId = card.id;
+              cardEl.classList.add('is-dragging');
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', card.id);
+              }
+            });
+
+            cardEl.addEventListener('dragend', () => {
+              draggedCardId = null;
+              cardEl.classList.remove('is-dragging');
+              document.querySelectorAll('.kanban-col').forEach((el) => {
+                el.classList.remove('is-drop-blocked', 'is-drop-valid');
+              });
+            });
+
+            cardEl.addEventListener('click', (e) => {
+              if (e.target.closest('button')) return;
+              selectedCardId = selectedCardId === card.id ? null : card.id;
+              renderBoard();
+            });
+
+            cardEl.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                if (e.target.closest('button')) return;
+                e.preventDefault();
+                selectedCardId = selectedCardId === card.id ? null : card.id;
+                renderBoard();
+              }
+            });
+
+            const meta = document.createElement('div');
+            meta.className = 'task-meta';
+            const stageEl = document.createElement('span');
+            stageEl.className = 'task-stage';
+            stageEl.textContent = card.stage;
+            const roleEl = document.createElement('span');
+            roleEl.className = 'role-chip';
+            roleEl.textContent = `Роль: ${card.role}`;
+            meta.appendChild(stageEl);
+            meta.appendChild(roleEl);
+
+            const tTitle = document.createElement('p');
+            tTitle.className = 'task-title';
+            tTitle.textContent = card.title;
+
+            const actions = document.createElement('div');
+            actions.className = 'task-actions';
+
+            const prevId = getPrevColId(card.col);
+            const nextId = getNextColId(card.col);
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'card-btn';
+            prevBtn.textContent = `←`;
+            prevBtn.title = prevId ? `Вернуть в ${getColDef(prevId).title}` : `Начальная колонка`;
+            prevBtn.setAttribute('aria-label', prevBtn.title);
+            prevBtn.disabled = !prevId;
+            prevBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (prevId) attemptMove(card.id, prevId, false);
+            });
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'card-btn card-btn--pull';
+            nextBtn.textContent = nextId ? `В ${getColDef(nextId).title} →` : `Завершено`;
+            nextBtn.disabled = !nextId;
+            nextBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (nextId) attemptMove(card.id, nextId, false);
+            });
+
+            actions.appendChild(prevBtn);
+            actions.appendChild(nextBtn);
+
+            cardEl.appendChild(meta);
+            cardEl.appendChild(tTitle);
+            cardEl.appendChild(actions);
+            cardsWrap.appendChild(cardEl);
+          });
+        }
+
+        colEl.appendChild(cardsWrap);
+        board.appendChild(colEl);
+      });
+
+      updateKpis();
+      updateMoveHint();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.cards)) {
+            saved.cards.forEach((savedCard) => {
+              const target = boardCards.find((c) => c.id === savedCard.id);
+              if (target && getColDef(savedCard.col)) {
+                target.col = savedCard.col;
+              }
+            });
+            if (typeof saved.violationCount === 'number') {
+              violationCount = saved.violationCount;
+            }
+          }
+        } catch (err) {
+          // Используем состояние по умолчанию
+        }
+      }
+
+      renderBoard();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
