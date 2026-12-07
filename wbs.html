@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Реестр работ WBS и регламенты ролей — AI-спринт и Канбан-метод</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Базовые токены дизайн-системы курса (detailed-design-system.md v2.1) */
+      --bg: #fbf8fc;
+      --panel: #ffffff;
+      --ink: #252238;
+      --muted: #665f78;
+      --accent: #a83f78;
+      --accent2: #6f4aa8;
+      --soft: #f7eaf2;
+      --line: #eaddea;
+
+      /* Маппинг на структуру токенов Carbon */
+      --background: var(--bg);
+      --surface-container-low: #f5eff7;
+      --surface-container: var(--panel);
+      --surface-container-high: #efe5f2;
+      --on-surface: var(--ink);
+      --on-surface-variant: var(--muted);
+      --outline: var(--muted);
+      --outline-variant: var(--line);
+
+      --primary: var(--accent);
+      --on-primary: #ffffff;
+      --primary-container: var(--soft);
+      --on-primary-container: var(--ink);
+      --secondary: var(--accent2);
+      --on-secondary: #ffffff;
+      --secondary-container: #ede7f7;
+      --tertiary: #059669;
+      --error: #dc2626;
+      --on-error: #ffffff;
+
+      /* Ролевая цветовая маркировка (YouGile стикеры и фильтры) */
+      --role-manager: #665f78;
+      --role-manager-bg: #efedf4;
+      --role-designer: #ff7f7f;
+      --role-designer-bg: #fff0f0;
+      --role-analyst: #ffb6c1;
+      --role-analyst-bg: #fff1f4;
+      --role-prompter: #ffeaa7;
+      --role-prompter-bg: #fffbeb;
+      --role-editor: #55efc4;
+      --role-editor-bg: #ecfdf8;
+
+      /* Канбан-статусы (Workflow Statuses) */
+      --status-backlog: #665f78;
+      --status-todo: #6f4aa8;
+      --status-wip: #a83f78;
+      --status-review: #d97706;
+      --status-review-bg: #fef3c7;
+      --status-done: #059669;
+      --status-done-bg: #d1fae5;
+
+      /* Шрифты */
+      --font-headline: 'Montserrat', 'Inter', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Формы и правила (Carbon + Design System 4px/8px) */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 999px;
+      --shadow-1: 0 2px 8px rgb(37 34 56 / 0.08);
+      --shadow-2: 0 8px 24px rgb(37 34 56 / 0.14);
+      --rule: 1px solid var(--line);
+      --field-rule: 1px solid var(--muted);
+      --indicator: 2px solid var(--accent);
+      --dot-border: 1px solid rgb(37 34 56 / 0.25);
+      --badge-border: 1px solid rgb(37 34 56 / 0.14);
+
+      /* Семантические токены */
+      --positive: #059669;
+      --warning: #d97706;
+      --focus: var(--accent2);
+
+      /* Шкала типографики (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.25vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Пространственная сетка */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Движение */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Базовый сброс */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Верхняя шапка и навигация */
+    .site-header {
+      background-color: var(--panel);
+      border-bottom: var(--rule);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-lg);
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--ink);
+      color: var(--panel);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--ink);
+    }
+    .header-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      background-color: var(--soft);
+      color: var(--accent);
+      border: 1px solid var(--line);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+    }
+
+    .main-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-lg);
+      border-top: var(--rule);
+      padding-top: var(--space-xs);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-xs);
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      color: var(--ink);
+    }
+    .nav-link.is-active {
+      color: var(--accent);
+      font-weight: 700;
+      border-bottom-color: var(--accent);
+    }
+    .nav-step {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--accent2);
+      background-color: var(--secondary-container);
+      padding: 0.1rem 0.4rem;
+      border-radius: var(--rounded);
+      font-weight: 700;
+    }
+
+    /* Основной контейнер */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Вводный заголовок */
+    .hero-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+    }
+    .eyebrow-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent2);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+    }
+    .page-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+      margin: 0 0 var(--space-sm);
+    }
+    .page-lead {
+      font-size: var(--subhead-size);
+      color: var(--muted);
+      max-width: 65ch;
+      margin: 0;
+    }
+    .wip-callout {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .wip-callout-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+    }
+    .wip-callout p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Панель ключевых метрик (KPI) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: 3px solid var(--accent);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--status-done);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Заголовки секций */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .section-subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin: var(--space-xs) 0 0;
+    }
+    .section-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background-color: var(--panel);
+      color: var(--ink);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--accent), var(--ink) 18%);
+    }
+    .btn-secondary {
+      background-color: var(--panel);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-secondary:hover {
+      background-color: var(--soft);
+      border-color: var(--accent2);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--accent2);
+      border-color: var(--line);
+    }
+    .btn-ghost:hover {
+      background-color: var(--secondary-container);
+    }
+    .btn-danger-arm {
+      background-color: var(--soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    /* Панель фильтрации WBS */
+    .filter-panel {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .filter-group-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+    .role-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .role-filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--line);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .role-filter-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .role-filter-btn.is-active {
+      background-color: var(--ink);
+      color: var(--panel);
+      border-color: var(--ink);
+      box-shadow: var(--shadow-1);
+    }
+    .role-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      border: var(--dot-border);
+      flex-shrink: 0;
+    }
+    .dot-manager { background-color: var(--role-manager); }
+    .dot-designer { background-color: var(--role-designer); }
+    .dot-analyst { background-color: var(--role-analyst); }
+    .dot-prompter { background-color: var(--role-prompter); }
+    .dot-editor { background-color: var(--role-editor); }
+
+    .filter-controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-input, .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-bottom: 2px solid var(--muted);
+      border-radius: var(--rounded);
+      color: var(--ink);
+      font-size: 0.9375rem;
+    }
+    .field-select {
+      padding-right: 2rem;
+      cursor: pointer;
+    }
+    .field-input:focus, .field-select:focus {
+      outline: none;
+      border-bottom-color: var(--accent2);
+      background-color: var(--panel);
+    }
+
+    /* Полоса быстрых фильтров по релизам */
+    .stage-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .stage-chip {
+      min-height: 36px;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--line);
+      background-color: var(--panel);
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .stage-chip:hover {
+      background-color: var(--soft);
+      color: var(--ink);
+    }
+    .stage-chip.is-active {
+      background-color: var(--accent2);
+      color: var(--on-secondary);
+      border-color: var(--accent2);
+    }
+
+    /* Таблица реестра WBS */
+    .wbs-table-wrap {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    .wbs-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .wbs-table thead th {
+      background-color: var(--soft);
+      color: var(--ink);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      padding: 0.8rem 0.9rem;
+      border-bottom: 2px solid var(--line);
+      vertical-align: middle;
+    }
+    .wbs-stage-row td {
+      background-color: var(--surface-container-low);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      padding: 0.65rem 0.9rem;
+    }
+    .stage-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .stage-banner-title {
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .stage-banner-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .timing-pill {
+      background-color: var(--secondary-container);
+      color: var(--accent2);
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--rounded);
+      font-weight: 700;
+    }
+    .release-pill {
+      background-color: var(--status-done-bg);
+      color: var(--status-done);
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+    }
+
+    .wbs-row {
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .wbs-row:hover {
+      background-color: var(--bg);
+    }
+    .wbs-row.is-done {
+      background-color: var(--surface-container-low);
+    }
+    .wbs-row td {
+      padding: 0.85rem 0.9rem;
+      vertical-align: top;
+      font-size: 0.9375rem;
+    }
+    .task-id-cell {
+      white-space: nowrap;
+      width: 92px;
+    }
+    .task-check-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--status-done);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-code {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--accent2);
+    }
+
+    /* Ролевые бэджи (контраст >= 4.5:1 на всех оттенках) */
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      white-space: nowrap;
+      border: var(--badge-border);
+    }
+    .role-badge--manager { background-color: var(--role-manager); color: var(--on-primary); }
+    .role-badge--designer { background-color: var(--role-designer); color: var(--ink); }
+    .role-badge--analyst { background-color: var(--role-analyst); color: var(--ink); }
+    .role-badge--prompter { background-color: var(--role-prompter); color: var(--ink); }
+    .role-badge--editor { background-color: var(--role-editor); color: var(--ink); }
+
+    .secondary-roles {
+      display: block;
+      margin-top: var(--space-xs);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .task-title {
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 var(--space-xs);
+      line-height: 1.35;
+    }
+    .wbs-row.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-desc {
+      margin: 0 0 var(--space-xs);
+      color: var(--ink);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .task-tool-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .tool-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 0.12rem 0.45rem;
+      background-color: var(--soft);
+      color: var(--accent);
+      border-radius: var(--rounded);
+      font-weight: 600;
+    }
+    .wip-tag {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 0.12rem 0.45rem;
+      background-color: var(--surface-container-low);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: var(--rounded);
+    }
+    .done-criteria {
+      font-size: 0.875rem;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .done-prefix {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--status-done);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--accent2);
+      background-color: var(--panel);
+      color: var(--accent2);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .copy-btn:hover {
+      background-color: var(--accent2);
+      color: var(--on-secondary);
+    }
+    .copy-btn.is-copied {
+      background-color: var(--status-done);
+      border-color: var(--status-done);
+      color: var(--on-primary);
+    }
+
+    /* Пустое состояние фильтра */
+    .empty-state {
+      padding: var(--space-xl);
+      text-align: center;
+      background-color: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      display: none;
+    }
+    .empty-state.is-visible {
+      display: block;
+    }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      margin: 0 0 var(--space-xs);
+      color: var(--ink);
+    }
+    .empty-state p {
+      margin: 0 0 var(--space-md);
+      color: var(--muted);
+    }
+
+    /* Секция регламентов и рекомендаций по ролям */
+    .role-tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .role-tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      background-color: var(--panel);
+      border: var(--rule);
+      border-bottom: 3px solid transparent;
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      text-align: left;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .role-tab-btn:hover {
+      background-color: var(--surface-container-low);
+    }
+    .role-tab-btn.is-active {
+      border-color: var(--accent);
+      border-bottom: 3px solid var(--accent);
+      background-color: var(--soft);
+      box-shadow: var(--shadow-1);
+    }
+    .role-tab-sub {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .role-guide-panel {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .role-guide-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      align-items: start;
+    }
+    .role-guide-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: var(--space-xs) 0;
+      color: var(--ink);
+    }
+    .account-box {
+      background-color: var(--bg);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .account-email-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .account-email {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--accent2);
+      word-break: break-all;
+    }
+
+    .guide-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .guide-block {
+      background-color: var(--bg);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .guide-block h4 {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .guide-special-heading {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 var(--space-sm);
+    }
+    .guide-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.9375rem;
+    }
+
+    /* Таблица хронометража роли */
+    .chrono-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .chrono-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.5rem 0.6rem;
+      border-bottom: 2px solid var(--line);
+    }
+    .chrono-table td {
+      padding: 0.55rem 0.6rem;
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .chrono-time {
+      font-family: var(--font-label);
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* Карточки промптов и чек-листов */
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .prompt-card {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-left: 4px solid var(--accent2);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .prompt-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .prompt-card-title {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--ink);
+      margin: 0;
+    }
+    .prompt-code {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      background-color: var(--bg);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    /* Статусы Канбан-колонок (справочная лента) */
+    .kanban-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kanban-col-card {
+      background-color: var(--panel);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .kanban-col-card--backlog { border-top: 3px solid var(--status-backlog); }
+    .kanban-col-card--todo { border-top: 3px solid var(--status-todo); }
+    .kanban-col-card--wip { border-top: 3px solid var(--status-wip); }
+    .kanban-col-card--review { border-top: 3px solid var(--status-review); }
+    .kanban-col-card--done { border-top: 3px solid var(--status-done); }
+    .kanban-col-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.2rem;
+    }
+    .kanban-col-desc {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Уведомление о копировании */
+    .copy-toast {
+      position: fixed;
+      right: var(--space-lg);
+      bottom: var(--space-lg);
+      background-color: var(--ink);
+      color: var(--panel);
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--rounded-lg);
+      border-left: 4px solid var(--role-editor);
+      box-shadow: var(--shadow-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      z-index: 50;
+      max-width: 380px;
+    }
+    .copy-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Подвал */
+    .site-footer {
+      border-top: var(--rule);
+      background-color: var(--panel);
+      padding: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    /* Адаптивность */
+    @media (max-width: 980px) {
+      .hero-panel { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-controls-row { grid-template-columns: 1fr; }
+      .role-tabs-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .role-guide-header { grid-template-columns: 1fr; }
+      .guide-two-col { grid-template-columns: 1fr; }
+      .kanban-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .wbs-table thead { display: none; }
+      .wbs-table, .wbs-table tbody, .wbs-table tr, .wbs-table td {
+        display: block;
+        width: 100%;
+      }
+      .wbs-row {
+        padding: var(--space-sm);
+      }
+      .wbs-row td {
+        padding: 0.35rem 0.5rem;
+      }
+      .task-id-cell {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .header-inner { padding: var(--space-md) var(--space-md) 0; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .role-tabs-bar { grid-template-columns: 1fr; }
+      .kanban-strip { grid-template-columns: 1fr; }
+      .copy-toast { left: var(--space-md); right: var(--space-md); bottom: var(--space-md); max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <span class="brand-mark">AI-спринт × Канбан</span>
+          <span class="brand-title">Курс «Управление информационными ресурсами» · УПл УИР 2026</span>
+        </div>
+        <div class="header-meta">
+          <span class="meta-pill">90 минут · 28 задач WBS</span>
+          <span class="meta-pill">WIP Limit = 1</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Навигация по страницам курса">
+        <a href="index.html" class="nav-link">
+          <span class="nav-step">01</span>
+          <span>Теория и тренажер</span>
+        </a>
+        <a href="task.html" class="nav-link">
+          <span class="nav-step">02</span>
+          <span>Постановка задачи и выбор команды</span>
+        </a>
+        <a href="wbs.html" class="nav-link is-active" aria-current="page">
+          <span class="nav-step">03</span>
+          <span>Реестр WBS и регламенты ролей</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Заголовок и вводное правило -->
+    <section class="hero-panel" aria-labelledby="page-main-title">
+      <div>
+        <p class="eyebrow-label">Декомпозиция работ (WBS) и матрица ответственности</p>
+        <h1 id="page-main-title" class="page-title">Реестр работ WBS и регламенты ролей</h1>
+        <p class="page-lead">
+          Операционный реестр 28 задач на 90-минутное практическое занятие по созданию брошюры специальности
+          «6-05-0414-04 Управление информационными ресурсами» в связке YouGile, Google Docs, DeepSeek и Canva.
+        </p>
+      </div>
+      <aside class="wip-callout" aria-label="Базовое правило WIP-лимита">
+        <p class="wip-callout-title">Правило команды (WIP Limit = 1)</p>
+        <p>
+          Участник не берет новую задачу из <strong>02. To Do</strong>, пока его текущая карточка находится в
+          <strong>03. In Progress</strong> или требует доработки в <strong>04. Review</strong>.
+          Следующий блок стартует только после закрытия всех карточек текущего релиза в <strong>Done</strong>.
+        </p>
+      </aside>
+    </section>
+
+    <!-- Верхняя панель KPI -->
+    <section class="kpi-grid" aria-label="Сводные показатели реестра WBS">
+      <article class="kpi-tile is-primary">
+        <span class="kpi-label">Всего задач WBS</span>
+        <span class="kpi-value" id="kpi-total">28</span>
+        <span class="kpi-sub">6 этапов · 4 продуктовых релиза</span>
+      </article>
+      <article class="kpi-tile">
+        <span class="kpi-label">Показано по фильтру</span>
+        <span class="kpi-value" id="kpi-visible">28</span>
+        <span class="kpi-sub" id="kpi-filter-summary">Все роли и этапы</span>
+      </article>
+      <article class="kpi-tile">
+        <span class="kpi-label">Отмечено выполненными</span>
+        <span class="kpi-value" id="kpi-done">0 / 28</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="kpi-progress-bar"></div>
+        </div>
+      </article>
+      <article class="kpi-tile">
+        <span class="kpi-label">Бюджет и базис данных</span>
+        <span class="kpi-value">90 мин</span>
+        <span class="kpi-sub">УПл УИР 2026 (7616 ч · 213 з.е.)</span>
+      </article>
+    </section>
+
+    <!-- Справочная лента колонок YouGile -->
+    <section aria-label="Стандарт колонок доски YouGile">
+      <div class="kanban-strip">
+        <div class="kanban-col-card kanban-col-card--backlog">
+          <div class="kanban-col-name">01. Backlog</div>
+          <p class="kanban-col-desc">Входящие идеи, неразобранные задачи и черновые заготовки.</p>
+        </div>
+        <div class="kanban-col-card kanban-col-card--todo">
+          <div class="kanban-col-name">02. To Do</div>
+          <p class="kanban-col-desc">Декомпозированные задачи текущего блока, готовые к взятию.</p>
+        </div>
+        <div class="kanban-col-card kanban-col-card--wip">
+          <div class="kanban-col-name">03. In Progress [WIP: 1]</div>
+          <p class="kanban-col-desc">Активные карточки в работе (строго не более 1 на роль).</p>
+        </div>
+        <div class="kanban-col-card kanban-col-card--review">
+          <div class="kanban-col-name">04. Review</div>
+          <p class="kanban-col-desc">Фактчекинг по УПл 2026 и вычистка Редактором.</p>
+        </div>
+        <div class="kanban-col-card kanban-col-card--done">
+          <div class="kanban-col-name">05. Done</div>
+          <p class="kanban-col-desc">Принятый артефакт, готовый к продуктовому релизу.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел 1: Интерактивный реестр WBS -->
+    <section id="wbs-registry-section" aria-labelledby="wbs-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="wbs-heading" class="section-title">Интерактивный реестр работ WBS (28 задач)</h2>
+          <p class="section-subtitle">
+            Фильтруйте задачи по роли, этапу или ключевым словам и переносите карточки в YouGile одним кликом.
+          </p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-secondary btn-compact" onclick="exportFilteredCsv()">
+            Экспорт WBS (CSV)
+          </button>
+          <button type="button" id="reset-done-btn" class="btn btn-ghost btn-compact" onclick="handleResetDone(this)">
+            Сбросить отметки
+          </button>
+        </div>
+      </div>
+
+      <!-- Панель фильтров -->
+      <div class="filter-panel" role="region" aria-label="Фильтры реестра WBS">
+        <div>
+          <span class="filter-group-label">Фильтр по ролям команды (цветовые стикеры YouGile)</span>
+          <div class="role-filter-row" id="role-filter-bar">
+            <button type="button" class="role-filter-btn is-active" data-role="all" onclick="setRoleFilter('all')">
+              Все роли (28)
+            </button>
+            <button type="button" class="role-filter-btn" data-role="Manager" onclick="setRoleFilter('Manager')">
+              <span class="role-dot dot-manager" aria-hidden="true"></span>
+              Manager · Координатор
+            </button>
+            <button type="button" class="role-filter-btn" data-role="Designer" onclick="setRoleFilter('Designer')">
+              <span class="role-dot dot-designer" aria-hidden="true"></span>
+              Designer · Дизайнер
+            </button>
+            <button type="button" class="role-filter-btn" data-role="Analyst" onclick="setRoleFilter('Analyst')">
+              <span class="role-dot dot-analyst" aria-hidden="true"></span>
+              Analyst · Аналитик
+            </button>
+            <button type="button" class="role-filter-btn" data-role="Prompter" onclick="setRoleFilter('Prompter')">
+              <span class="role-dot dot-prompter" aria-hidden="true"></span>
+              Prompter · Prompt-инженер
+            </button>
+            <button type="button" class="role-filter-btn" data-role="Editor" onclick="setRoleFilter('Editor')">
+              <span class="role-dot dot-editor" aria-hidden="true"></span>
+              Editor · Редактор
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-controls-row">
+          <div class="field-group">
+            <label for="stage-select" class="filter-group-label">Фильтр по этапу или продуктовому релизу</label>
+            <select id="stage-select" class="field-select" onchange="setStageFilter(this.value)">
+              <option value="all">Все этапы и релизы (6 этапов · 28 задач)</option>
+              <option value="stage0">Этап 0: Настройка системы и подготовка среды (00–08 мин)</option>
+              <option value="block1">Блок 1: МОДУЛЬ 1 Управление ИТ-проектами · Релиз 1: Обложка и УТП (08–25 мин)</option>
+              <option value="block2">Блок 2: МОДУЛЬ 2 ИИ и бизнес-аналитика · Релиз 2: Разворот дисциплин (25–42 мин)</option>
+              <option value="block3">Блок 3: МОДУЛЬ 3 Базы данных и инф. безопасность · Релиз 3: Полный черновик брошюры (42–60 мин)</option>
+              <option value="block4">Блок 4: МОДУЛЬ 4 Веб-технологии и цифровые продукты · Релиз 4: Финишный PDF + Canva слайды (60–78 мин)</option>
+              <option value="stage5">Этап 5: Завершение, защита и Канбан-рефлексия (78–90 мин)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="wbs-search" class="filter-group-label">Поиск по названию, инструменту или УПл</label>
+            <input type="search" id="wbs-search" class="field-input" placeholder="Например: УТП, DeepSeek, SQL, Review, PDF…" oninput="setSearchQuery(this.value)">
+          </div>
+
+          <button type="button" class="btn btn-secondary" onclick="resetAllFilters()">
+            Сбросить фильтры
+          </button>
+        </div>
+
+        <div>
+          <span class="filter-group-label">Быстрый переход к релизу</span>
+          <div class="stage-chips" id="stage-chips-bar">
+            <button type="button" class="stage-chip is-active" data-stage="all" onclick="setStageFilter('all')">Все (28)</button>
+            <button type="button" class="stage-chip" data-stage="stage0" onclick="setStageFilter('stage0')">Этап 0 · Среда (5)</button>
+            <button type="button" class="stage-chip" data-stage="block1" onclick="setStageFilter('block1')">Блок 1 · Релиз 1 (5)</button>
+            <button type="button" class="stage-chip" data-stage="block2" onclick="setStageFilter('block2')">Блок 2 · Релиз 2 (5)</button>
+            <button type="button" class="stage-chip" data-stage="block3" onclick="setStageFilter('block3')">Блок 3 · Релиз 3 (5)</button>
+            <button type="button" class="stage-chip" data-stage="block4" onclick="setStageFilter('block4')">Блок 4 · Релиз 4 (5)</button>
+            <button type="button" class="stage-chip" data-stage="stage5" onclick="setStageFilter('stage5')">Этап 5 · Защита (3)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Таблица WBS -->
+      <div class="wbs-table-wrap" id="wbs-table-wrap">
+        <table class="wbs-table">
+          <thead>
+            <tr>
+              <th>Код / Статус</th>
+              <th>Роль</th>
+              <th>Задача и содержание работ</th>
+              <th>Критерий приемки (Done)</th>
+              <th>YouGile</th>
+            </tr>
+          </thead>
+          <tbody id="wbs-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="wbs-empty-state" class="empty-state" role="status">
+        <h3>Подходящие задачи не найдены</h3>
+        <p>Текущая комбинация роли, этапа и поискового запроса не дала совпадений.</p>
+        <button type="button" class="btn btn-primary" onclick="resetAllFilters()">Показать все 28 задач</button>
+      </div>
+    </section>
+
+    <!-- Раздел 2: Рекомендации и индивидуальные регламенты по ролям -->
+    <section id="role-regulations-section" aria-labelledby="roles-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="roles-heading" class="section-title">Рекомендации и индивидуальные регламенты по ролям</h2>
+          <p class="section-subtitle">
+            Выберите роль, чтобы получить рабочий аккаунт, правила WIP = 1, хронометраж, готовые промпты и чек-листы.
+          </p>
+        </div>
+      </div>
+
+      <div class="role-tabs-bar" role="tablist" aria-label="Переключатель регламентов по ролям">
+        <button type="button" role="tab" aria-selected="true" class="role-tab-btn is-active" data-roletab="Manager" onclick="selectRoleTab('Manager')">
+          <span class="role-badge role-badge--manager">Manager</span>
+          <span class="role-tab-sub">Координатор потока</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="role-tab-btn" data-roletab="Designer" onclick="selectRoleTab('Designer')">
+          <span class="role-badge role-badge--designer">Designer</span>
+          <span class="role-tab-sub">Верстка Canva и Docs</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="role-tab-btn" data-roletab="Analyst" onclick="selectRoleTab('Analyst')">
+          <span class="role-badge role-badge--analyst">Analyst</span>
+          <span class="role-tab-sub">Декомпозиция УПл 2026</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="role-tab-btn" data-roletab="Prompter" onclick="selectRoleTab('Prompter')">
+          <span class="role-badge role-badge--prompter">Prompter</span>
+          <span class="role-tab-sub">Промпты DeepSeek / LLM</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="role-tab-btn" data-roletab="Editor" onclick="selectRoleTab('Editor')">
+          <span class="role-badge role-badge--editor">Editor</span>
+          <span class="role-tab-sub">Фактчекинг и вычистка</span>
+        </button>
+      </div>
+
+      <div id="role-guide-container" class="role-guide-panel" role="tabpanel"></div>
+    </section>
+  </main>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Источники данных:</strong> Учебный план специальности 6-05-0414-04 «Управление информационными ресурсами» (УПл УИР 2026),
+        реестр работ WBS, сценарий «AI-спринт: от идеи до презентации продукта»,
+        учебное пособие Д. В. Шаститко «Гибкие методологии разработки программного обеспечения» (Минск: Академия управления при Президенте Республики Беларусь, 2026, ISBN 978-985-527-780-5).
+      </div>
+      <div>
+        Спецификация дизайн-системы курса v2.1 · Все 5 ролей работают с лимитом WIP = 1
+      </div>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    const STAGES = [
+      {
+        id: `stage0`,
+        title: `Этап 0: Настройка системы и подготовка среды`,
+        shortTitle: `Этап 0 · Среда`,
+        timing: `00–08 мин`,
+        release: `Стартовая готовность среды`
+      },
+      {
+        id: `block1`,
+        title: `Блок 1: МОДУЛЬ 1 Управление ИТ-проектами`,
+        shortTitle: `Блок 1 · Модуль 1`,
+        timing: `08–25 мин`,
+        release: `Релиз 1: Обложка и УТП`
+      },
+      {
+        id: `block2`,
+        title: `Блок 2: МОДУЛЬ 2 ИИ и бизнес-аналитика`,
+        shortTitle: `Блок 2 · Модуль 2`,
+        timing: `25–42 мин`,
+        release: `Релиз 2: Разворот дисциплин`
+      },
+      {
+        id: `block3`,
+        title: `Блок 3: МОДУЛЬ 3 Базы данных и инф. безопасность`,
+        shortTitle: `Блок 3 · Модуль 3`,
+        timing: `42–60 мин`,
+        release: `Релиз 3: Полный черновик брошюры`
+      },
+      {
+        id: `block4`,
+        title: `Блок 4: МОДУЛЬ 4 Веб-технологии и цифровые продукты`,
+        shortTitle: `Блок 4 · Модуль 4`,
+        timing: `60–78 мин`,
+        release: `Релиз 4: Финишный PDF + Canva слайды`
+      },
+      {
+        id: `stage5`,
+        title: `Этап 5: Завершение, защита и Канбан-рефлексия`,
+        shortTitle: `Этап 5 · Защита и метрики`,
+        timing: `78–90 мин`,
+        release: `Финальная защита и аудит потока`
+      }
+    ];
+
+    const WBS_TASKS = [
+      // Этап 0 (5 задач)
+      {
+        id: `0.1`,
+        stageId: `stage0`,
+        role: `Manager`,
+        secondaryRoles: [],
+        title: `Инициализация доски YouGile и активация правила WIP = 1`,
+        description: `Переход по ссылке команды на преднастроенную доску YouGile, проверка наличия 5 стандартных колонок (Backlog, To Do, In Progress, Review, Done) и настройка цветных ролевых стикеров.`,
+        tools: [`YouGile`],
+        doneCriteria: `Все 5 участников авторизованы на доске, правило WIP = 1 объявлено и закреплено в описании доски.`,
+        keywords: `yougile настройка колонки wip стикеры старт`
+      },
+      {
+        id: `0.2`,
+        stageId: `stage0`,
+        role: `Designer`,
+        secondaryRoles: [],
+        title: `Первичная авторизация в Google Docs и мастер-макете Canva`,
+        description: `Открытие преднастроенного документа команды в Google Docs и шаблона брошюры в Canva. Проверка прав редактирования, палитры Brand Kit (#a83f78, #6f4aa8, #252238, #fbf8fc) и шрифтовой пары Montserrat + Inter.`,
+        tools: [`Google Docs`, `Canva`],
+        doneCriteria: `Доступ к обоим редакторам подтвержден, структура разделов под модули 1–4 проверена.`,
+        keywords: `canva google docs brand kit палитра шрифты шаблон`
+      },
+      {
+        id: `0.3`,
+        stageId: `stage0`,
+        role: `Analyst`,
+        secondaryRoles: [],
+        title: `Открытие и первичная разметка учебного плана «УПл УИР 2026.pdf»`,
+        description: `Загрузка официального учебного плана специальности 6-05-0414-04 «Управление информационными ресурсами» (квалификация: Менеджер информационных систем. Экономист, 7616 ч, 213 з.е.) для выборки модулей и компетенций.`,
+        tools: [`УПл УИР 2026`],
+        doneCriteria: `Найдены ключевые разделы УПл (модули 1.5–1.7 и 2.3–2.12) и матрица компетенций УК, БПК, СК.`,
+        keywords: `упл уир 2026 учебный план компетенции модули часы`
+      },
+      {
+        id: `0.4`,
+        stageId: `stage0`,
+        role: `Prompter`,
+        secondaryRoles: [],
+        title: `Настройка нейросетевого окружения (DeepSeek + Google Search AI Overviews)`,
+        description: `Запуск рабочей сессии в DeepSeek и окна Google Search для анализа трендов. Загрузка вводного системного промпта с ролевой моделью опытного продуктового менеджера и бизнес-аналитика.`,
+        tools: [`DeepSeek`, `Google Search`],
+        doneCriteria: `Системный промпт принят моделью, заданы формат вывода тезисов и ограничения по точности фактов.`,
+        keywords: `deepseek google search ai overviews системный промпт`
+      },
+      {
+        id: `0.5`,
+        stageId: `stage0`,
+        role: `Editor`,
+        secondaryRoles: [],
+        title: `Фиксация критериев вычистки и анти-галлюцинационного контроля`,
+        description: `Утверждение чек-листа соответствия текстов академическому стандарту УПл 2026 и дизайн-системе курса (запрет вымышленных дисциплин, проверка числовых фактов, маркировка правок зеленым цветом в Google Docs).`,
+        tools: [`Google Docs`, `УПл УИР 2026`],
+        doneCriteria: `Чек-лист фактчекинга закреплен в шапке Google Docs команды, критерии приемки согласованы.`,
+        keywords: `редактор чек-лист фактчекинг галлюцинации вычистка`
+      },
+
+      // Блок 1 (5 задач)
+      {
+        id: `1.1`,
+        stageId: `block1`,
+        role: `Analyst`,
+        secondaryRoles: [],
+        title: `Анализ ЦА, трендов 2026 и дисциплин Модуля 1 по УПл`,
+        description: `Сбор болей абитуриентов в Google Search AI Overviews и выборка дисциплин УПл: «Управление IT-проектами» (120 ч, БПК-8), «Гибкие методологии разработки ПО» (90 ч, СК-10), «Информационный менеджмент» (190 ч, БПК-12), «Основы менеджмента» (90 ч).`,
+        tools: [`УПл УИР 2026`, `Google Search`],
+        doneCriteria: `Подготовлена заметка (Тренд + Боль ЦА + Факты УПл по Модулю 1) для передачи Prompt-инженеру.`,
+        keywords: `модуль 1 ца тренды боли управление it проектами гибкие методологии`
+      },
+      {
+        id: `1.2`,
+        stageId: `block1`,
+        role: `Prompter`,
+        secondaryRoles: [],
+        title: `Генерация 5 версий УТП, слоганов и описания Модуля 1 в DeepSeek`,
+        description: `Формирование промпта на основе аналитической выжимки 1.1. Получение 5 вариантов УТП специальности УИР, слогана для обложки и 3 практических тезисов о навыках PM и Agile.`,
+        tools: [`DeepSeek`, `Google Docs`],
+        doneCriteria: `Варианты УТП, слоганы и черновик Модуля 1 размещены в Google Docs и переведены в Review.`,
+        keywords: `утп слоган deepseek промпт модуль 1 agile pm`
+      },
+      {
+        id: `1.3`,
+        stageId: `block1`,
+        role: `Editor`,
+        secondaryRoles: [],
+        title: `Отбор УТП и фактчекинг терминов Модуля 1`,
+        description: `Проверка слоганов на отсутствие ложных обещаний и неточных формулировок. Сверка точных названий дисциплин, часов и кодов компетенций (БПК-8, БПК-12, СК-10) с УПл УИР 2026.`,
+        tools: [`Google Docs`, `УПл УИР 2026`],
+        doneCriteria: `Выбран 1 финальный вариант УТП, текст Модуля 1 вычитан и отмечен готовым к верстке.`,
+        keywords: `валидация утп фактчекинг бпк ск review`
+      },
+      {
+        id: `1.4`,
+        stageId: `block1`,
+        role: `Designer`,
+        secondaryRoles: [],
+        title: `Верстка обложки брошюры и секции Модуля 1 в Canva`,
+        description: `Перенос утвержденного УТП, слогана, названия специальности и описания Модуля «Управление ИТ-проектами» в преднастроенный макет Canva с соблюдением не менее 30% свободного пространства.`,
+        tools: [`Canva`, `Google Docs`],
+        doneCriteria: `Релиз 1 готов: оформлена титульная обложка брошюры и первая содержательная секция в Canva.`,
+        keywords: `обложка верстка canva релиз 1 утп титульный лист`
+      },
+      {
+        id: `1.5`,
+        stageId: `block1`,
+        role: `Manager`,
+        secondaryRoles: [],
+        title: `Координация цикла Релиза 1 и контроль Pull-потока в YouGile`,
+        description: `Контроль своевременного вытягивания карточек Блока 1 из To Do через Review в Done. Проверка, что ни у одного участника нет 2 активных задач в In Progress.`,
+        tools: [`YouGile`],
+        doneCriteria: `Все 5 карточек Блока 1 закрыты в Done, Релиз 1 (Обложка и УТП) официально зафиксирован.`,
+        keywords: `координация pull wip релиз 1 yougile`
+      },
+
+      // Блок 2 (5 задач)
+      {
+        id: `2.1`,
+        stageId: `block2`,
+        role: `Analyst`,
+        secondaryRoles: [],
+        title: `Выборка дисциплин ИИ и бизнес-аналитики из УПл 2026`,
+        description: `Извлечение фактов по курсам: «Технологии искусственного интеллекта» (90 ч, СК-10), «Интеллектуальный анализ данных» (90 ч, СК-6), «Ситуационный анализ и моделирование управленческих решений» (230 ч + курсовая 40 ч), «Эконометрика» (130 ч), «Имитационное моделирование» (90 ч).`,
+        tools: [`УПл УИР 2026`],
+        doneCriteria: `Структурированная таблица аналитических дисциплин, часов и компетенций СК-6, СК-10, СК-11 готова.`,
+        keywords: `модуль 2 ии бизнес аналитика эконометрика моделирование данных`
+      },
+      {
+        id: `2.2`,
+        stageId: `block2`,
+        role: `Prompter`,
+        secondaryRoles: [],
+        title: `Генерация описания Модуля 2 и ключевого User Journey студента`,
+        description: `Составление промпта в DeepSeek для описания роли аналитика данных и применения нейросетевых инструментов на базе предметов Модуля 2, выделение «Killer Features» образовательной траектории.`,
+        tools: [`DeepSeek`, `Google Docs`],
+        doneCriteria: `Сгенерированный текст Модуля 2 и тезисы для инфографики добавлены в Google Docs.`,
+        keywords: `deepseek user journey killer features модуль 2 аналитик`
+      },
+      {
+        id: `2.3`,
+        stageId: `block2`,
+        role: `Editor`,
+        secondaryRoles: [],
+        title: `Проверка профессиональной терминологии (Data Science, ML, BPMN)`,
+        description: `Согласование англоязычных и академических терминов с учебным планом УПл и пособием Д. В. Шаститко (2026). Исключение программ и инструментов, отсутствующих в подготовке.`,
+        tools: [`Google Docs`, `УПл УИР 2026`],
+        doneCriteria: `Текст Модуля 2 не содержит фактических ошибок, правки согласованы, задача переведена в Done.`,
+        keywords: `терминология data science ml bpmn фактчекинг`
+      },
+      {
+        id: `2.4`,
+        stageId: `block2`,
+        role: `Designer`,
+        secondaryRoles: [],
+        title: `Верстка разворота Модуля 2 и инфографики технологий в Canva`,
+        description: `Оформление секции «ИИ и бизнес-аналитика» в шаблоне Canva: иконки направлений, акцентные плашки (#f7eaf2, #6f4aa8), проверка сбалансированности разворота с Модулем 1 и синхронизация с Google Docs.`,
+        tools: [`Canva`, `Google Docs`],
+        doneCriteria: `Релиз 2 готов: сформирован цельный разворот дисциплин Модулей 1 и 2 в макете Canva.`,
+        keywords: `инфографика разворот дисциплин релиз 2 canva модуль 2`
+      },
+      {
+        id: `2.5`,
+        stageId: `block2`,
+        role: `Manager`,
+        secondaryRoles: [],
+        title: `Устранение заторов в колонке Review и балансировка загрузки`,
+        description: `Мониторинг пропускной способности Review на экваторе занятия. Помощь команде в приоритетной проверке карточек Модуля 2 до перехода к технологическому блоку.`,
+        tools: [`YouGile`],
+        doneCriteria: `Очередь в Review обнулена, все карточки Блока 2 переведены в Done без нарушения WIP = 1.`,
+        keywords: `заторы review bottleneck менеджер баланс`
+      },
+
+      // Блок 3 (5 задач)
+      {
+        id: `3.1`,
+        stageId: `block3`,
+        role: `Analyst`,
+        secondaryRoles: [],
+        title: `Выборка инженерных дисциплин по БД, ИБ и инфраструктуре из УПл`,
+        description: `Выемка данных по курсам «Системы баз данных» (236 ч + курсовая 40 ч, СК-3), «Управление информационной безопасностью» (200 ч, БПК-11), «Проектирование информационных систем» (170 ч + курсовая 40 ч), «Операционные системы, Компьютерные сети, Администрирование ИС» (326 ч, СК-4).`,
+        tools: [`УПл УИР 2026`],
+        doneCriteria: `Сводка часов, курсовых работ и компетенций СК-3, СК-4, БПК-11 передана Prompt-инженеру.`,
+        keywords: `модуль 3 базы данных sql информационная безопасность сети администрирование`
+      },
+      {
+        id: `3.2`,
+        stageId: `block3`,
+        role: `Prompter`,
+        secondaryRoles: [],
+        title: `Генерация описания Модуля 3 и практических лабораторных кейсов`,
+        description: `Промпт в DeepSeek с акцентом на инженерный фундамент: проектирование SQL/NoSQL баз данных, обеспечение информационной безопасности и правовое регулирование информационной деятельности.`,
+        tools: [`DeepSeek`, `Google Docs`],
+        doneCriteria: `Описание Модуля 3 (4–5 емких буллитов + акцент на курсовых проектах) записано в Google Docs.`,
+        keywords: `sql nosql лабораторные промпт deepseek модуль 3`
+      },
+      {
+        id: `3.3`,
+        stageId: `block3`,
+        role: `Editor`,
+        secondaryRoles: [],
+        title: `Корректура названий СУБД, средств защиты и правовых норм (СК-9)`,
+        description: `Верификация корректности упоминания технологий баз данных, методов защиты информации и правовых дисциплин («Основы управления интеллектуальной собственностью», «Правовое регулирование», «Противодействие коррупции»).`,
+        tools: [`Google Docs`, `УПл УИР 2026`],
+        doneCriteria: `Текст Модуля 3 проверен на соответствие ОСВО и УПл 2026, допущен к верстке.`,
+        keywords: `субд иб право ск-9 корректура редактор`
+      },
+      {
+        id: `3.4`,
+        stageId: `block3`,
+        role: `Designer`,
+        secondaryRoles: [],
+        title: `Верстка Модуля 3 и сборка полного черновика брошюры`,
+        description: `Интеграция текстового и табличного блока «Базы данных и инф. безопасность» в третью секцию шаблона Canva, выравнивание отступов (4px/8px grid) и синхронизация с Google Docs.`,
+        tools: [`Canva`, `Google Docs`],
+        doneCriteria: `Релиз 3 готов: собран полный сквозной черновик брошюры (обложка + модули 1, 2 и 3).`,
+        keywords: `черновик брошюры релиз 3 верстка canva модуль 3`
+      },
+      {
+        id: `3.5`,
+        stageId: `block3`,
+        role: `Manager`,
+        secondaryRoles: [],
+        title: `Контроль соблюдения лимита WIP на переходе к финальному блоку`,
+        description: `Строгий запрет на взятие карточек Модуля 4 до перевода всех задач Модуля 3 в колонку Done. Фиксация фактического времени выполнения Блока 3.`,
+        tools: [`YouGile`],
+        doneCriteria: `Блок 3 полностью закрыт в Done, соблюден последовательный релиз ценности.`,
+        keywords: `контроль wip лимит блок 3 хронометраж`
+      },
+
+      // Блок 4 (5 задач)
+      {
+        id: `4.1`,
+        stageId: `block4`,
+        role: `Analyst`,
+        secondaryRoles: [],
+        title: `Анализ веб-дисциплин, UX/UI и цифровой трансформации по УПл 2026`,
+        description: `Выборка курсов «Web-дизайн» (90 ч), «Web-технологии» (130 ч), «Электронный маркетинг» (100 ч, СК-8), модуля «Разработка ПО» (538 ч + курсовая 40 ч, СК-5), «Основы проектирования пользовательских интерфейсов» (90 ч) и «Цифровая трансформация» (90 ч, СК-11).`,
+        tools: [`УПл УИР 2026`],
+        doneCriteria: `Карта веб-стека, UX/UI и продуктовых дисциплин с точными академическими часами готова.`,
+        keywords: `модуль 4 web дизайн технологии электронный маркетинг ux ui разработка по`
+      },
+      {
+        id: `4.2`,
+        stageId: `block4`,
+        role: `Prompter`,
+        secondaryRoles: [],
+        title: `Генерация текста Модуля 4, карьерного трека и Call-to-Action`,
+        description: `Запрос в DeepSeek на формулировку описания создания веб-сервисов и цифровых продуктов, карьерных перспектив выпускника и итогового призыва поступать на специальность УИР.`,
+        tools: [`DeepSeek`, `Google Docs`],
+        doneCriteria: `Текст Модуля 4 и финальный блок Call-to-Action размещены в Google Docs.`,
+        keywords: `call to action карьера веб сервисы промпт модуль 4`
+      },
+      {
+        id: `4.3`,
+        stageId: `block4`,
+        role: `Editor`,
+        secondaryRoles: [],
+        title: `Сплошная финальная вычистка всех 4 модулей и контактов`,
+        description: `Сквозная проверка единства стиля всех разделов брошюры, точности итоговых цифр (4 года обучения, 7616 часов, 213 зачетных единиц, 31 экзамен, 36 зачетов, преддипломная и учебные практики) и корректности контактов.`,
+        tools: [`Google Docs`, `УПл УИР 2026`],
+        doneCriteria: `Весь текст брошюры в Google Docs вычитан и полностью согласован к финальному экспорту.`,
+        keywords: `финальная вычистка сплошная проверка контакты упл`
+      },
+      {
+        id: `4.4`,
+        stageId: `block4`,
+        role: `Designer`,
+        secondaryRoles: [],
+        title: `Финальная предпечатная верстка, экспорт PDF и подготовка слайдов`,
+        description: `Верстка Модуля 4 в Canva, проверка выравнивания и контраста всех полос брошюры, генерация ссылки на веб-просмотр и экспорт финишного PDF-документа.`,
+        tools: [`Canva`, `Google Docs`],
+        doneCriteria: `Релиз 4 готов: экспортирован финишный PDF брошюры, создана ссылка Canva и заполнен Google Doc.`,
+        keywords: `pdf экспорт верстка релиз 4 canva финал`
+      },
+      {
+        id: `4.5`,
+        stageId: `block4`,
+        role: `Manager`,
+        secondaryRoles: [],
+        title: `Закрытие 100% карточек разработки на доске YouGile`,
+        description: `Перевод всех задач модулей 1–4 в колонку Done, фиксация времени выпуска финального продукта перед этапом защиты.`,
+        tools: [`YouGile`],
+        doneCriteria: `Все 25 карточек этапов 0–4 находятся в колонке Done.`,
+        keywords: `закрытие карточек done финиш разработки`
+      },
+
+      // Этап 5 (3 задачи)
+      {
+        id: `5.1`,
+        stageId: `stage5`,
+        role: `Designer`,
+        secondaryRoles: [`Analyst`],
+        title: `Сборка 3 слайдов питч-презентации в преднастроенном шаблоне Canva`,
+        description: `Быстрое заполнение 3 слайдов питча (1: Проблема и боли ЦА; 2: Решение — концепция брошюры УИР; 3: Результат — готовые модули и статистика УПл) с использованием Magic Write и заметок докладчика.`,
+        tools: [`Canva`, `Google Docs`],
+        doneCriteria: `Питч-презентация из 3 слайдов и тезисы выступления готовы к демонстрации.`,
+        keywords: `слайды питч презентация canva magic write проблема решение результат`
+      },
+      {
+        id: `5.2`,
+        stageId: `stage5`,
+        role: `Analyst`,
+        secondaryRoles: [`Prompter`, `Editor`],
+        title: `Защита продукта командой (3–5 минут) с демонстрацией PDF и Canva`,
+        description: `Командный питч перед аудиторией: презентация УТП, обоснование структуры 4 модулей фактами из УПл 2026 и демонстрация готовой брошюры по ссылке и в PDF.`,
+        tools: [`Canva`, `Google Docs`],
+        doneCriteria: `Защита проведена в рамках тайминга 3–5 минут, ответы на вопросы аудитории даны с опорой на УПл.`,
+        keywords: `защита питчинг презентация выступление команда`
+      },
+      {
+        id: `5.3`,
+        stageId: `stage5`,
+        role: `Manager`,
+        secondaryRoles: [`Designer`, `Analyst`, `Prompter`, `Editor`],
+        title: `Анализ метрик Канбан-потока в YouGile и рефлексия команды`,
+        description: `Разбор показателей Lead Time (время от To Do до Done), Cycle Time (время в In Progress), количества возвратов из Review и эффективности лимита WIP = 1 по методике Д. В. Шаститко.`,
+        tools: [`YouGile`, `Google Docs`],
+        doneCriteria: `Итоговые метрики потока и 2–3 вывода по улучшению командной работы записаны в протоколе Google Docs.`,
+        keywords: `рефлексия метрики lead time cycle time wip канбан анализ`
+      }
+    ];
+
+    const ROLE_GUIDES = {
+      Manager: {
+        role: `Manager`,
+        ruName: `Координатор проекта`,
+        badgeClass: `role-badge--manager`,
+        dotClass: `dot-manager`,
+        email: `aurbkursy.kanban.manager@gmail.com`,
+        wipLimit: `WIP = 1 (строгий контроль по всей доске)`,
+        primaryTools: `YouGile · Google Docs (протокол и метрики)`,
+        mission: `Обеспечить предсказуемый, плавный поток создания ценности без перегрузки участников, заторов в колонке Review и нарушений лимита незавершенной работы.`,
+        pullRules: [
+          `При старте блока открывайте только карточки текущего релиза в 02. To Do — не высыпайте сразу все 28 задач в работу.`,
+          `Следите, чтобы в 03. In Progress находилось не более 1 карточки на одного исполнителя (максимум 5 активных карточек на всю команду).`,
+          `Если в колонке 04. Review накапливается более 2 карточек, приостанавливайте генерацию нового контента и переключайте фокус на проверку.`,
+          `Перевод в следующий блок (Блок 2, 3, 4) разрешен только после закрытия 100% задач предыдущего релиза в 05. Done.`
+        ],
+        chronometry: [
+          { time: `00–08 мин`, action: `Проверка 5 колонок YouGile, ролевых стикеров и подтверждение доступа всех 5 участников.` },
+          { time: `08–25 мин`, action: `Запуск Блока 1, контроль прохождения карточки УТП через Review до верстки обложки (Релиз 1).` },
+          { time: `25–42 мин`, action: `Тайм-боксинг Блока 2, разгрузка узкого места в Review при передаче текста от Prompter к Editor.` },
+          { time: `42–60 мин`, action: `Контроль WIP=1 в Блоке 3, фиксация фактического времени закрытия полного черновика брошюры.` },
+          { time: `60–78 мин`, action: `Синхронизация финальной вычистки и экспорта PDF, закрытие 100% карточек разработки в Done.` },
+          { time: `78–90 мин`, action: `Сбор метрик Lead Time, Cycle Time и возвратов на доработку, проведение 5-минутной рефлексии.` }
+        ],
+        specialTitle: `Протокол управления метриками потока (Канбан-рефлексия)`,
+        specialType: `checklist`,
+        specialItems: [
+          {
+            title: `Lead Time (общее время выполнения)`,
+            body: `Зафиксируйте время от попадания карточки в To Do до закрытия в Done. Сравните скорость прохождения Блока 1 (старт) и Блока 4 (отлаженный поток).`
+          },
+          {
+            title: `Cycle Time (чистое время в работе)`,
+            body: `Отслеживайте время нахождения карточки в In Progress. Резкий рост Cycle Time сигнализирует о слишком крупной задаче или нечетком входном брифе.`
+          },
+          {
+            title: `Эффективность WIP = 1 и очередь Review`,
+            body: `Подсчитайте, сколько раз задачи возвращались из Review обратно в In Progress и что помогло устранить простой Дизайнера.`
+          }
+        ]
+      },
+      Designer: {
+        role: `Designer`,
+        ruName: `Дизайнер / Документатор`,
+        badgeClass: `role-badge--designer`,
+        dotClass: `dot-designer`,
+        email: `aurbkursy.kanban.designer@gmail.com`,
+        wipLimit: `WIP = 1 (одна секция брошюры за цикл)`,
+        primaryTools: `Canva (Brand Kit + Magic Studio) · Google Docs`,
+        mission: `Превратить выверенные тексты из Google Docs в визуально цельную брошюру и 3 питч-слайда в строгом соответствии с Brand Kit курса.`,
+        pullRules: [
+          `Берете карточку верстки в In Progress только после того, как Editor перевел текстовый модуль в 05. Done.`,
+          `Не верстайте черновые или непроверенные тексты напрямую из чата DeepSeek — берите текст исключительно из согласованного Google Docs.`,
+          `После заполнения секции в Canva сразу обновляйте статус карточки и делайте контрольный экспорт/превью для команды.`,
+          `В конце спринта отвечаете за финальный экспорт PDF и 3 слайда защиты (Проблема — Решение — Результат).`
+        ],
+        chronometry: [
+          { time: `00–08 мин`, action: `Проверка прав доступа к Google Docs и шаблону Canva, верификация цветов и шрифтов Brand Kit.` },
+          { time: `08–25 мин`, action: `Оформление титульной полосы брошюры с утвержденным УТП и первой секции Модуля 1 (Релиз 1).` },
+          { time: `25–42 мин`, action: `Верстка Модуля 2 «ИИ и бизнес-аналитика» с инфографикой и иконками технологий (Релиз 2).` },
+          { time: `42–60 мин`, action: `Интеграция секции Модуля 3 (БД и ИБ), сборка сквозного черновика брошюры (Релиз 3).` },
+          { time: `60–78 мин`, action: `Верстка Модуля 4, выравнивание сетки по всему макету, генерация публичной ссылки и экспорт PDF (Релиз 4).` },
+          { time: `78–90 мин`, action: `Быстрое заполнение 3 питч-слайдов в Canva вместе с Аналитиком и демонстрация макета на защите.` }
+        ],
+        specialTitle: `Стандарт Brand Kit (Canva и Google Docs)`,
+        specialType: `checklist`,
+        specialItems: [
+          {
+            title: `Цветовая палитра (Color Tokens)`,
+            body: `Фон: #fbf8fc · Карточки: #ffffff · Основной текст: #252238 · Первичный акцент: #a83f78 · Вторичный акцент: #6f4aa8 · Подложки: #f7eaf2 · Линии: #eaddea.`
+          },
+          {
+            title: `Типографика и воздух в макете`,
+            body: `В Canva: Montserrat Bold для заголовков, Inter Regular для основного текста. Оставляйте не менее 30% свободного пространства на полосе брошюры.`
+          },
+          {
+            title: `Оформление протокола в Google Docs`,
+            body: `Заголовок 1 (#252238), Заголовок 2 (#a83f78), шапка таблиц с заливкой #f7eaf2 и рамкой 1 pt цвета #eaddea.`
+          }
+        ]
+      },
+      Analyst: {
+        role: `Analyst`,
+        ruName: `ИТ-аналитик`,
+        badgeClass: `role-badge--analyst`,
+        dotClass: `dot-analyst`,
+        email: `aurbkursy.kanban.analyst@gmail.com`,
+        wipLimit: `WIP = 1 (декомпозиция одного модуля за шаг)`,
+        primaryTools: `УПл УИР 2026.pdf · Google Search (AI Overviews)`,
+        mission: `Обеспечить команду точными фактами из учебного плана «УПл УИР 2026.pdf» и подтвержденными рыночными инсайтами, чтобы исключить вымысел на старте.`,
+        pullRules: [
+          `Передаете в работу следующую аналитическую выжимку (Тренд + Боль + Факты УПл) по мере готовности предыдущего блока.`,
+          `Указываете только точные названия дисциплин, количество часов, курсовые работы и коды компетенций (УК, БПК, СК) из PDF.`,
+          `Фиксируете 1–2 авторитетных источника из Google Search AI Overviews при исследовании трендов и болей абитуриентов.`,
+          `В конце занятия совместно с Дизайнером оформляете слайды питча и возглавляете защиту продукта.`
+        ],
+        chronometry: [
+          { time: `00–08 мин`, action: `Загрузка «УПл УИР 2026.pdf», разметка общих показателей (4 года, 7616 ч, 213 з.е., бакалавр).` },
+          { time: `08–25 мин`, action: `Анализ ЦА, болей абитуриентов и выборка Модуля 1 (Управление IT-проектами 120 ч, Гибкие методологии 90 ч, Инф. менеджмент 190 ч).` },
+          { time: `25–42 мин`, action: `Выборка Модуля 2 (Технологии ИИ 90 ч, Интеллектуальный анализ данных 90 ч, Ситуационный анализ 230 ч + КР, Эконометрика 130 ч).` },
+          { time: `42–60 мин`, action: `Выборка Модуля 3 (Системы баз данных 236 ч + КР, Управление ИБ 200 ч, Проектирование ИС 170 ч + КР, Инфраструктура ИС 326 ч).` },
+          { time: `60–78 мин`, action: `Выборка Модуля 4 (Web-дизайн 90 ч, Web-технологии 130 ч, Эл. маркетинг 100 ч, Разработка ПО 538 ч, UX/UI 90 ч, Цифровая трансформация 90 ч).` },
+          { time: `78–90 мин`, action: `Участие в сборке питч-слайдов (Проблема — Решение — Результат) и выступление на защите.` }
+        ],
+        specialTitle: `Опорная карта фактов из «УПл УИР 2026.pdf»`,
+        specialType: `checklist`,
+        specialItems: [
+          {
+            title: `Паспорт специальности (титул УПл)`,
+            body: `Код: 6-05-0414-04 «Управление информационными ресурсами». Квалификация: Менеджер информационных систем. Экономист. Степень: Бакалавр. Срок: 4 года, очная форма.`
+          },
+          {
+            title: `Сводный бюджет часов и аттестации`,
+            body: `7616 ч учебных занятий (3554 аудиторных), 213 зачетных единиц, 5 курсовых работ, 31 экзамен, 36 зачетов, учебно-ознакомительная (2 нед.), информационно-управленческая (3 нед.) и преддипломная (6 нед.) практики.`
+          },
+          {
+            title: `Формат заметки-брифа для Prompter`,
+            body: `1) Тренд рынка 2026; 2) Конкретная «боль» абитуриента; 3) Список точных дисциплин, часов и компетенций модуля по УПл.`
+          }
+        ]
+      },
+      Prompter: {
+        role: `Prompter`,
+        ruName: `Prompt-инженер`,
+        badgeClass: `role-badge--prompter`,
+        dotClass: `dot-prompter`,
+        email: `aurbkursy.kanban.prompter@gmail.com`,
+        wipLimit: `WIP = 1 (генерация одного блока за раз)`,
+        primaryTools: `DeepSeek / LLM · Google Search · Google Docs`,
+        mission: `Преобразовывать сухие факты Аналитика в убедительные, структурные и емкие тексты для брошюры, строго задавая ИИ роль, контекст, входные данные и формат вывода.`,
+        pullRules: [
+          `Никогда не запускайте генерацию текста для модуля без входной выжимки от Analyst (иначе LLM начнет выдумывать дисциплины).`,
+          `После генерации сразу вставляйте текст в нужный раздел Google Docs и переводите карточку в 04. Review для Editor.`,
+          `Если Editor вернул карточку на доработку, исправьте промпт/текст до взятия следующей задачи (WIP = 1).`,
+          `Используйте строгий ограничитель объема (например, «3–4 буллита до 15 слов»), чтобы текст поместился в макет Canva.`
+        ],
+        chronometry: [
+          { time: `00–08 мин`, action: `Запуск сессии DeepSeek, загрузка системного промпта продуктового менеджера и маркетолога образования.` },
+          { time: `08–25 мин`, action: `Генерация 5 версий УТП, слоганов для обложки и 3 тезисов Модуля 1 «Управление ИТ-проектами».` },
+          { time: `25–42 мин`, action: `Генерация описания Модуля 2 «ИИ и бизнес-аналитика», User Journey студента и «Killer Features».` },
+          { time: `42–60 мин`, action: `Генерация текста Модуля 3 «Базы данных и инф. безопасность» с акцентом на лабораторные работы и курсовые.` },
+          { time: `60–78 мин`, action: `Генерация Модуля 4 «Веб-технологии и цифровые продукты», карьерных ролей и итогового Call-to-Action.` },
+          { time: `78–90 мин`, action: `Участие в питче: краткая презентация логики промпт-инжиниринга и переработки смыслов в тезисы.` }
+        ],
+        specialTitle: `Готовые ИИ-промпты для DeepSeek и Google Search`,
+        specialType: `prompts`,
+        specialItems: [
+          {
+            title: `Промпт 0 · Системная роль (DeepSeek)`,
+            prompt: `Ты — опытный продуктовый менеджер в сфере EdTech и бизнес-аналитик. Мы создаем профориентационную брошюру специальности 6-05-0414-04 «Управление информационными ресурсами» (квалификация: Менеджер информационных систем. Экономист). Работай строго на фактах из переданного учебного плана УПл 2026, не выдумывай дисциплины. Стиль: убедительный, четкий, понятный абитуриентам 2026 года, без канцелярита.`
+          },
+          {
+            title: `Промпт 1 · Блок 1: УТП, слоганы и Модуль 1`,
+            prompt: `Входные данные из УПл 2026: «Управление IT-проектами» (120 ч, БПК-8), «Гибкие методологии разработки ПО» (90 ч, СК-10), «Информационный менеджмент» (190 ч, БПК-12), «Основы менеджмента» (90 ч). Боль ЦА: абитуриенты боятся, что в вузе учат только сухой теории без практики управления продуктами. Задача: 1) Предложи 5 вариантов УТП и слогана для обложки брошюры (до 10 слов); 2) Напиши 3 емких тезиса для секции «Модуль 1: Управление ИТ-проектами» (до 18 слов каждый).`
+          },
+          {
+            title: `Промпт 2 · Блок 2: ИИ и бизнес-аналитика`,
+            prompt: `Входные данные из УПл 2026: «Технологии искусственного интеллекта» (90 ч, СК-10), «Интеллектуальный анализ данных» (90 ч, СК-6), «Ситуационный анализ и моделирование управленческих решений» (230 ч + курсовая 40 ч), «Эконометрика» (130 ч), «Имитационное моделирование» (90 ч, СК-11). Задача: сформулируй описание Модуля 2 (заголовок + 4 буллита для верстки в Canva), выдели 2 «Killer Features» подготовки аналитика данных и опиши 3 шага пути студента (User Journey) от теории к реальным моделям.`
+          },
+          {
+            title: `Промпт 3 · Блок 3 и Блок 4: Инженерия, Web и CTA`,
+            prompt: `На основе дисциплин УПл 2026 — Модуль 3: «Системы баз данных» (236 ч + курсовая, СК-3), «Управление информационной безопасностью» (200 ч, БПК-11), «Проектирование ИС» (170 ч + курсовая), «Инфраструктура ИС» (326 ч, СК-4); Модуль 4: «Web-дизайн» (90 ч), «Web-технологии» (130 ч), «Электронный маркетинг» (100 ч, СК-8), «Разработка ПО» (538 ч, СК-5), «Проектирование пользовательских интерфейсов» (90 ч) — подготовь тексты для секций 3 и 4 (по 4 кратких буллита на модуль) и сильный Call-to-Action для последней полосы брошюры.`
+          }
+        ]
+      },
+      Editor: {
+        role: `Editor`,
+        ruName: `Редактор / Контролер качества`,
+        badgeClass: `role-badge--editor`,
+        dotClass: `dot-editor`,
+        email: `aurbkursy.kanban.editor@gmail.com`,
+        wipLimit: `WIP = 1 (вычитка одной карточки в Review)`,
+        primaryTools: `Google Docs (комментарии / зеленая правка) · УПл УИР 2026`,
+        mission: `Служить надежным фильтром качества на входе в колонку Done: выявлять галлюцинации DeepSeek, сверять каждую цифру с УПл 2026 и удерживать единый стиль текста.`,
+        pullRules: [
+          `Перетягивайте карточку из 04. Review в свою зону проверки по одной (WIP = 1), не накапливайте очередь.`,
+          `При выявлении фактической ошибки возвращайте карточку Prompter или исправляйте текст в Google Docs с выделением правки зеленым цветом.`,
+          `Одобряйте перевод в 05. Done только после прохождения всех пунктов анти-галлюцинационного чек-листа.`,
+          `Следите за объемом текста: длинные абзацы сокращайте до емких тезисов под верстку Canva.`
+        ],
+        chronometry: [
+          { time: `00–08 мин`, action: `Утверждение и закрепление чек-листа фактчекинга и стилевых правил в Google Docs команды.` },
+          { time: `08–25 мин`, action: `Отбор лучшего УТП из 5 вариантов, проверка Модуля 1 на точность компетенций БПК-8, БПК-12, СК-10.` },
+          { time: `25–42 мин`, action: `Проверка терминологии ИИ и аналитики (Модуль 2), исключение выдуманных ИИ инструментов и обещаний.` },
+          { time: `42–60 мин`, action: `Корректура блока БД, ИБ и правовых дисциплин (Модуль 3), сверка часов курсовых работ (40 ч).` },
+          { time: `60–78 мин`, action: `Сплошная финальная вычистка всех 4 модулей, цифр УПл (7616 ч, 213 з.е.) и контактов перед экспортом PDF.` },
+          { time: `78–90 мин`, action: `Участие в защите команды: ответы на вопросы по достоверности данных и качеству контента.` }
+        ],
+        specialTitle: `Критерии вычистки и анти-галлюцинационный чек-лист (Editor Gate)`,
+        specialType: `checklist`,
+        specialItems: [
+          {
+            title: `1. Сверка названий дисциплин и кодов компетенций`,
+            body: `Каждая упомянутая в брошюре дисциплина должна дословно соответствовать УПл УИР 2026 (например, «Управление IT-проектами», «Интеллектуальный анализ данных», «Системы баз данных»).`
+          },
+          {
+            title: `2. Верификация чисел и фактов`,
+            body: `Проверьте часы и зачетные единицы (4 года, 7616 ч, 213 з.е., 5 курсовых работ, 31 экзамен, 36 зачетов). Не допускайте округленных или придуманных цифр.`
+          },
+          {
+            title: `3. Отсечение галлюцинаций и ложных гарантий ИИ`,
+            body: `Удаляйте шаблонные обещания вроде «гарантированная зарплата от $3000 на 2 курсе» или несуществующие в УПл фреймворки. Оставляйте только реальные навыки и практики.`
+          },
+          {
+            title: `4. Маркировка правок и лаконичность под Canva`,
+            body: `По дизайн-системе курса (§7.1) изменения Редактора в Google Docs выделяются зеленым текстом или комментариями. Тезисы не должны превышать 15–20 слов.`
+          }
+        ]
+      }
+    };
+
+    const appState = {
+      roleFilter: `all`,
+      stageFilter: `all`,
+      searchQuery: ``,
+      activeRoleTab: `Manager`,
+      completedIds: []
+    };
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById(`copy-toast`);
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove(`is-visible`);
+      }, 2600);
+    }
+
+    function copyTextToClipboard(text, successMsg, btnEl) {
+      function markCopied() {
+        showToast(successMsg);
+        if (btnEl) {
+          const origText = btnEl.dataset.origLabel || btnEl.textContent;
+          btnEl.dataset.origLabel = origText;
+          btnEl.textContent = `Скопировано ✓`;
+          btnEl.classList.add(`is-copied`);
+          setTimeout(function () {
+            btnEl.textContent = origText;
+            btnEl.classList.remove(`is-copied`);
+          }, 1800);
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+          fallbackCopy(text, markCopied);
+        });
+      } else {
+        fallbackCopy(text, markCopied);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, ``);
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+      } catch (e) {
+        // Игнорируем ошибку, если буфер обмена ограничен
+      }
+      document.body.removeChild(ta);
+      onDone();
+    }
+
+    function getRoleBadgeClass(role) {
+      const map = {
+        Manager: `role-badge--manager`,
+        Designer: `role-badge--designer`,
+        Analyst: `role-badge--analyst`,
+        Prompter: `role-badge--prompter`,
+        Editor: `role-badge--editor`
+      };
+      return map[role] || `role-badge--manager`;
+    }
+
+    function getRoleEmail(role) {
+      return ROLE_GUIDES[role] ? ROLE_GUIDES[role].email : ``;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function getFilteredTasks() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return WBS_TASKS.filter(function (task) {
+        const matchesRole = appState.roleFilter === `all` ||
+          task.role === appState.roleFilter ||
+          (task.secondaryRoles && task.secondaryRoles.indexOf(appState.roleFilter) !== -1);
+        const matchesStage = appState.stageFilter === `all` || task.stageId === appState.stageFilter;
+        if (!matchesRole || !matchesStage) return false;
+        if (!q) return true;
+        const haystack = [
+          task.id,
+          task.title,
+          task.description,
+          task.doneCriteria,
+          task.role,
+          task.tools.join(` `),
+          task.keywords
+        ].join(` `).toLowerCase();
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    function updateKpis(filteredCount) {
+      const totalEl = document.getElementById(`kpi-total`);
+      const visibleEl = document.getElementById(`kpi-visible`);
+      const summaryEl = document.getElementById(`kpi-filter-summary`);
+      const doneEl = document.getElementById(`kpi-done`);
+      const barEl = document.getElementById(`kpi-progress-bar`);
+
+      if (totalEl) totalEl.textContent = String(WBS_TASKS.length);
+      if (visibleEl) visibleEl.textContent = String(filteredCount);
+
+      if (summaryEl) {
+        const parts = [];
+        parts.push(appState.roleFilter === `all` ? `Все роли` : `Роль: ` + appState.roleFilter);
+        if (appState.stageFilter !== `all`) {
+          const st = STAGES.find(function (s) { return s.id === appState.stageFilter; });
+          if (st) parts.push(st.shortTitle);
+        }
+        if (appState.searchQuery.trim()) {
+          parts.push(`Поиск: «` + appState.searchQuery.trim() + `»`);
+        }
+        summaryEl.textContent = parts.join(` · `);
+      }
+
+      const doneCount = appState.completedIds.length;
+      if (doneEl) doneEl.textContent = doneCount + ` / ` + WBS_TASKS.length;
+      if (barEl) {
+        const pct = Math.round((doneCount / WBS_TASKS.length) * 100);
+        barEl.style.width = pct + `%`;
+      }
+    }
+
+    function renderWbsTable() {
+      const tbody = document.getElementById(`wbs-tbody`);
+      const tableWrap = document.getElementById(`wbs-table-wrap`);
+      const emptyEl = document.getElementById(`wbs-empty-state`);
+      if (!tbody || !tableWrap || !emptyEl) return;
+
+      const filtered = getFilteredTasks();
+      updateKpis(filtered.length);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = ``;
+        tableWrap.style.display = `none`;
+        emptyEl.classList.add(`is-visible`);
+        return;
+      }
+
+      tableWrap.style.display = `block`;
+      emptyEl.classList.remove(`is-visible`);
+
+      const rowsHtml = [];
+      STAGES.forEach(function (stage) {
+        const stageTasks = filtered.filter(function (t) { return t.stageId === stage.id; });
+        if (stageTasks.length === 0) return;
+
+        rowsHtml.push(
+          `<tr class="wbs-stage-row">` +
+            `<td colspan="5">` +
+              `<div class="stage-banner">` +
+                `<span class="stage-banner-title">` + escapeHtml(stage.title) + `</span>` +
+                `<div class="stage-banner-meta">` +
+                  `<span class="timing-pill">` + escapeHtml(stage.timing) + `</span>` +
+                  `<span class="release-pill">` + escapeHtml(stage.release) + `</span>` +
+                `</div>` +
+              `</div>` +
+            `</td>` +
+          `</tr>`
+        );
+
+        stageTasks.forEach(function (task) {
+          const isDone = appState.completedIds.indexOf(task.id) !== -1;
+          const badgeClass = getRoleBadgeClass(task.role);
+          const secondaryHtml = task.secondaryRoles && task.secondaryRoles.length > 0
+            ? `<span class="secondary-roles">+ ` + escapeHtml(task.secondaryRoles.join(`, `)) + `</span>`
+            : ``;
+          const toolsHtml = task.tools.map(function (tool) {
+            return `<span class="tool-tag">` + escapeHtml(tool) + `</span>`;
+          }).join(``);
+
+          rowsHtml.push(
+            `<tr class="wbs-row ` + (isDone ? `is-done` : ``) + `">` +
+              `<td class="task-id-cell">` +
+                `<div class="task-check-wrap">` +
+                  `<input type="checkbox" class="task-checkbox" id="chk-` + escapeHtml(task.id) + `" ` +
+                    (isDone ? `checked ` : ``) +
+                    `aria-label="Отметить задачу ` + escapeHtml(task.id) + ` выполненной" ` +
+                    `onchange="toggleTaskDone('` + escapeHtml(task.id) + `')">` +
+                  `<label for="chk-` + escapeHtml(task.id) + `" class="task-code">` + escapeHtml(task.id) + `</label>` +
+                `</div>` +
+              `</td>` +
+              `<td>` +
+                `<span class="role-badge ` + badgeClass + `">` + escapeHtml(task.role) + `</span>` +
+                secondaryHtml +
+              `</td>` +
+              `<td>` +
+                `<div class="task-title">` + escapeHtml(task.title) + `</div>` +
+                `<p class="task-desc">` + escapeHtml(task.description) + `</p>` +
+                `<div class="task-tool-row">` +
+                  toolsHtml +
+                  `<span class="wip-tag">WIP = 1</span>` +
+                `</div>` +
+              `</td>` +
+              `<td>` +
+                `<div class="done-criteria">` +
+                  `<span class="done-prefix">Критерий приемки</span>` +
+                  escapeHtml(task.doneCriteria) +
+                `</div>` +
+              `</td>` +
+              `<td>` +
+                `<button type="button" class="copy-btn" onclick="copyYougileTask('` + escapeHtml(task.id) + `', this)">` +
+                  `Копировать для YouGile` +
+                `</button>` +
+              `</td>` +
+            `</tr>`
+          );
+        });
+      });
+
+      tbody.innerHTML = rowsHtml.join(``);
+    }
+
+    function syncFilterControlsUI() {
+      const roleBtns = document.querySelectorAll(`#role-filter-bar .role-filter-btn`);
+      roleBtns.forEach(function (btn) {
+        const isMatch = btn.dataset.role === appState.roleFilter;
+        btn.classList.toggle(`is-active`, isMatch);
+      });
+
+      const stageSelect = document.getElementById(`stage-select`);
+      if (stageSelect) stageSelect.value = appState.stageFilter;
+
+      const stageChips = document.querySelectorAll(`#stage-chips-bar .stage-chip`);
+      stageChips.forEach(function (chip) {
+        chip.classList.toggle(`is-active`, chip.dataset.stage === appState.stageFilter);
+      });
+
+      const searchInput = document.getElementById(`wbs-search`);
+      if (searchInput && searchInput.value !== appState.searchQuery) {
+        searchInput.value = appState.searchQuery;
+      }
+    }
+
+    function renderRoleGuide() {
+      const container = document.getElementById(`role-guide-container`);
+      if (!container) return;
+      const guide = ROLE_GUIDES[appState.activeRoleTab] || ROLE_GUIDES.Manager;
+
+      const tabBtns = document.querySelectorAll(`.role-tab-btn`);
+      tabBtns.forEach(function (btn) {
+        const isActive = btn.dataset.roletab === guide.role;
+        btn.classList.toggle(`is-active`, isActive);
+        btn.setAttribute(`aria-selected`, isActive ? `true` : `false`);
+      });
+
+      const rulesHtml = guide.pullRules.map(function (rule) {
+        return `<li>` + escapeHtml(rule) + `</li>`;
+      }).join(``);
+
+      const chronoHtml = guide.chronometry.map(function (row) {
+        return `<tr><td class="chrono-time">` + escapeHtml(row.time) + `</td><td>` + escapeHtml(row.action) + `</td></tr>`;
+      }).join(``);
+
+      let specialHtml = ``;
+      if (guide.specialType === `prompts`) {
+        const cards = guide.specialItems.map(function (item, idx) {
+          return (
+            `<article class="prompt-card">` +
+              `<div class="prompt-card-head">` +
+                `<h5 class="prompt-card-title">` + escapeHtml(item.title) + `</h5>` +
+                `<button type="button" class="copy-btn btn-compact" onclick="copyRolePrompt('` + escapeHtml(guide.role) + `', ` + idx + `, this)">` +
+                  `Копировать промпт` +
+                `</button>` +
+              `</div>` +
+              `<pre class="prompt-code">` + escapeHtml(item.prompt) + `</pre>` +
+            `</article>`
+          );
+        }).join(``);
+        specialHtml = `<div class="prompts-grid">` + cards + `</div>`;
+      } else {
+        const cards = guide.specialItems.map(function (item) {
+          return (
+            `<article class="prompt-card">` +
+              `<h5 class="prompt-card-title">` + escapeHtml(item.title) + `</h5>` +
+              `<p class="task-desc">` + escapeHtml(item.body) + `</p>` +
+            `</article>`
+          );
+        }).join(``);
+        specialHtml = `<div class="prompts-grid">` + cards + `</div>`;
+      }
+
+      const roleTaskCount = WBS_TASKS.filter(function (t) {
+        return t.role === guide.role || (t.secondaryRoles && t.secondaryRoles.indexOf(guide.role) !== -1);
+      }).length;
+
+      container.innerHTML =
+        `<div class="role-guide-header">` +
+          `<div>` +
+            `<span class="role-badge ` + guide.badgeClass + `">` + escapeHtml(guide.role) + ` · ` + escapeHtml(guide.ruName) + `</span>` +
+            `<h3 class="role-guide-title">Регламент работы: ` + escapeHtml(guide.ruName) + `</h3>` +
+            `<p class="task-desc">` + escapeHtml(guide.mission) + `</p>` +
+            `<div class="task-tool-row">` +
+              `<span class="tool-tag">` + escapeHtml(guide.primaryTools) + `</span>` +
+              `<span class="wip-tag">` + escapeHtml(guide.wipLimit) + `</span>` +
+            `</div>` +
+          `</div>` +
+          `<div class="account-box">` +
+            `<span class="filter-group-label">Рабочий аккаунт роли (YouGile / Docs / Canva)</span>` +
+            `<div class="account-email-row">` +
+              `<span class="account-email">` + escapeHtml(guide.email) + `</span>` +
+              `<button type="button" class="btn btn-secondary btn-compact" onclick="copyAccountEmail('` + escapeHtml(guide.email) + `', this)">` +
+                `Копировать email` +
+              `</button>` +
+            `</div>` +
+            `<button type="button" class="btn btn-primary btn-compact" onclick="filterWbsByRoleAndScroll('` + escapeHtml(guide.role) + `')">` +
+              `Показать задачи роли в WBS (` + roleTaskCount + `)` +
+            `</button>` +
+          `</div>` +
+        `</div>` +
+
+        `<div class="guide-two-col">` +
+          `<div class="guide-block">` +
+            `<h4>Правила Pull-потока и лимита WIP = 1</h4>` +
+            `<ul class="guide-list">` + rulesHtml + `</ul>` +
+          `</div>` +
+          `<div class="guide-block">` +
+            `<h4>Хронометраж действий по этапам (00–90 мин)</h4>` +
+            `<table class="chrono-table">` +
+              `<thead><tr><th>Интервал</th><th>Ключевое действие роли</th></tr></thead>` +
+              `<tbody>` + chronoHtml + `</tbody>` +
+            `</table>` +
+          `</div>` +
+        `</div>` +
+
+        `<div>` +
+          `<h4 class="guide-special-heading">` +
+            escapeHtml(guide.specialTitle) +
+          `</h4>` +
+          specialHtml +
+        `</div>`;
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || !window.notebookAppApi.setAppState) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          roleFilter: appState.roleFilter,
+          stageFilter: appState.stageFilter,
+          searchQuery: appState.searchQuery,
+          activeRoleTab: appState.activeRoleTab,
+          completedIds: appState.completedIds
+        });
+      } catch (e) {
+        // Безопасный перехват ошибки сохранения
+      }
+    }
+
+    function setRoleFilter(role) {
+      appState.roleFilter = role;
+      syncFilterControlsUI();
+      renderWbsTable();
+      persistState();
+    }
+
+    function setStageFilter(stageId) {
+      appState.stageFilter = stageId;
+      syncFilterControlsUI();
+      renderWbsTable();
+      persistState();
+    }
+
+    function setSearchQuery(query) {
+      appState.searchQuery = query;
+      renderWbsTable();
+      persistState();
+    }
+
+    function resetAllFilters() {
+      appState.roleFilter = `all`;
+      appState.stageFilter = `all`;
+      appState.searchQuery = ``;
+      syncFilterControlsUI();
+      renderWbsTable();
+      persistState();
+      showToast(`Фильтры сброшены — показаны все 28 задач WBS`);
+    }
+
+    function toggleTaskDone(taskId) {
+      const idx = appState.completedIds.indexOf(taskId);
+      if (idx === -1) {
+        appState.completedIds.push(taskId);
+      } else {
+        appState.completedIds.splice(idx, 1);
+      }
+      renderWbsTable();
+      persistState();
+    }
+
+    function handleResetDone(btn) {
+      if (!btn) return;
+      if (appState.completedIds.length === 0) {
+        showToast(`Отмеченных задач пока нет`);
+        return;
+      }
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Подтвердить сброс?`;
+        btn.classList.add(`btn-danger-arm`);
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Сбросить отметки`;
+            btn.classList.remove(`btn-danger-arm`);
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Сбросить отметки`;
+      btn.classList.remove(`btn-danger-arm`);
+      appState.completedIds = [];
+      renderWbsTable();
+      persistState();
+      showToast(`Отметки выполнения очищены`);
+    }
+
+    function selectRoleTab(role) {
+      appState.activeRoleTab = role;
+      renderRoleGuide();
+      persistState();
+    }
+
+    function filterWbsByRoleAndScroll(role) {
+      appState.roleFilter = role;
+      syncFilterControlsUI();
+      renderWbsTable();
+      persistState();
+      const target = document.getElementById(`wbs-registry-section`);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function copyYougileTask(taskId, btnEl) {
+      const task = WBS_TASKS.find(function (t) { return t.id === taskId; });
+      if (!task) return;
+      const stage = STAGES.find(function (s) { return s.id === task.stageId; });
+      const email = getRoleEmail(task.role);
+      const secondary = task.secondaryRoles && task.secondaryRoles.length > 0
+        ? ` (Соисполнители: ` + task.secondaryRoles.join(`, `) + `)`
+        : ``;
+
+      const cardText = [
+        `[` + task.id + `] ` + task.title,
+        ``,
+        `Роль / Стикер: ` + task.role + secondary + ` (` + email + `)`,
+        `Этап: ` + (stage ? stage.title + ` [` + stage.timing + `]` : ``),
+        `Релиз: ` + (stage ? stage.release : ``),
+        `Ограничение: WIP Limit = 1`,
+        `Инструменты: ` + task.tools.join(`, `),
+        ``,
+        `Описание задачи:`,
+        task.description,
+        ``,
+        `Критерий приемки (Definition of Done):`,
+        task.doneCriteria
+      ].join(`\n`);
+
+      copyTextToClipboard(
+        cardText,
+        `Карточка [` + task.id + `] скопирована для вставки в YouGile`,
+        btnEl
+      );
+    }
+
+    function copyAccountEmail(email, btnEl) {
+      copyTextToClipboard(email, `Аккаунт ` + email + ` скопирован`, btnEl);
+    }
+
+    function copyRolePrompt(role, index, btnEl) {
+      const guide = ROLE_GUIDES[role];
+      if (!guide || !guide.specialItems || !guide.specialItems[index]) return;
+      const item = guide.specialItems[index];
+      copyTextToClipboard(item.prompt, `Промпт «` + item.title + `» скопирован`, btnEl);
+    }
+
+    function exportFilteredCsv() {
+      const tasks = getFilteredTasks();
+      const header = [`Код`, `Этап`, `Хронометраж`, `Роль`, `Название`, `Описание`, `Инструменты`, `Критерий_приемки`, `Статус`];
+      function csvCell(val) {
+        return `"` + String(val).replace(/"/g, `""`) + `"`;
+      }
+      const lines = [header.map(csvCell).join(`;`)];
+      tasks.forEach(function (t) {
+        const st = STAGES.find(function (s) { return s.id === t.stageId; });
+        const status = appState.completedIds.indexOf(t.id) !== -1 ? `Done` : `To Do`;
+        lines.push([
+          t.id,
+          st ? st.title : t.stageId,
+          st ? st.timing : ``,
+          t.role,
+          t.title,
+          t.description,
+          t.tools.join(`, `),
+          t.doneCriteria,
+          status
+        ].map(csvCell).join(`;`));
+      });
+      const csvContent = `\uFEFF` + lines.join(`\r\n`);
+      if (window.notebookAppApi && window.notebookAppApi.triggerFileDownload) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `wbs_uir_2026.csv`
+        });
+        showToast(`Экспортировано задач: ` + tasks.length + ` (wbs_uir_2026.csv)`);
+      } else {
+        copyTextToClipboard(csvContent, `CSV-таблица скопирована в буфер обмена`);
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && window.notebookAppApi.getAppState) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.roleFilter === `string`) appState.roleFilter = saved.roleFilter;
+            if (typeof saved.stageFilter === `string`) appState.stageFilter = saved.stageFilter;
+            if (typeof saved.searchQuery === `string`) appState.searchQuery = saved.searchQuery;
+            if (typeof saved.activeRoleTab === `string` && ROLE_GUIDES[saved.activeRoleTab]) {
+              appState.activeRoleTab = saved.activeRoleTab;
+            }
+            if (Array.isArray(saved.completedIds)) {
+              appState.completedIds = saved.completedIds.filter(function (id) {
+                return typeof id === `string`;
+              });
+            }
+          }
+        } catch (e) {
+          // Игнорируем ошибку загрузки состояния при первом запуске
+        }
+      }
+
+      syncFilterControlsUI();
+      renderWbsTable();
+      renderRoleGuide();
+
+      if (window.notebookAppApi && window.notebookAppApi.notifyAppReady) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      initApp();
+    });
+  </script>
+</body>
+</html>
